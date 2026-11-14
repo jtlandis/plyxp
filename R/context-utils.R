@@ -28,7 +28,9 @@ NULL
 #' colData context.
 #' @export
 cols <- function(...) {
-  rlang::abort("`cols()` is a sentinal function for SummarizedExperiment dplyr verbs")
+  rlang::abort(
+    "`cols()` is a sentinal function for SummarizedExperiment dplyr verbs"
+  )
 }
 
 #' @rdname plyxp-context
@@ -37,9 +39,49 @@ cols <- function(...) {
 #' rowData context.
 #' @export
 rows <- function(...) {
-  rlang::abort("`rows()` is a sentinal function for SummarizedExperiment dplyr verbs")
+  rlang::abort(
+    "`rows()` is a sentinal function for SummarizedExperiment dplyr verbs"
+  )
 }
 
+
+eval_ctx <- function(expr, .ctx, .asis = FALSE, env = NULL, manager = NULL) {
+  env <- env %||% plyxp:::peek_ctx("plyxp:::caller_env")
+  biocmanager <- manager %||% plyxp:::peek_ctx("plyxp:::manager")
+  if (is.null(env) || is.null(biocmanager)) {
+    rlang::abort("must have an `env` and a `manager`")
+  }
+  curr_ctx <- biocmanager$ctx
+  mask <- biocmanager$ctx_mask
+  expr <- rlang::enexpr(expr)
+  if (curr_ctx == .ctx) {
+    return(mask$eval(expr, env = env))
+  }
+  bot_env <- biocmanager$extended[[.ctx]]
+  if (is.null(bot_env)) {
+    rlang::abort(sprintf("context `%s` does not exist", .ctx))
+  }
+  if (.asis) {
+    bot_env <- parent.env(bot_env)
+  }
+  mask <- mask$new_data_mask(bot_env)
+  rlang::eval_tidy(expr, data = mask, env = env)
+}
+
+ctx <- function(expr, .ctx, asis = FALSE) {
+  env <- plyxp:::peek_ctx("plyxp:::caller_env")
+  biocmanager <- plyxp:::peek_ctx("plyxp:::manager")
+  if (is.null(env) || is.null(biocmanager)) {
+    rlang::abort("ctx() must be called within a data mask context")
+  }
+  eval_ctx(
+    !!rlang::enexpr(expr),
+    .ctx = .ctx,
+    .asis = asis,
+    env = env,
+    manager = biocmanager
+  )
+}
 
 #' @rdname plyxp-context
 #' @description
@@ -47,18 +89,9 @@ rows <- function(...) {
 #'
 #' @export
 col_ctx <- function(x, asis = FALSE) {
-  env <- peek_ctx("plyxp:::caller_env")
-  biocmanager <- peek_ctx("plyxp:::manager")
-  ctx <- biocmanager$ctx
-  if (ctx == "cols") rlang::abort("`col_ctx()` within cols(...) is redunant")
-  quo <- new_quosure(enexpr(x), env = env)
-  bot_env <- biocmanager$extended[["cols"]]
-  if (asis) {
-    bot_env <- parent.env(bot_env)
-  }
-  mask <- new_data_mask(bot_env, top_env)
-  eval_tidy(quo, data = mask, env = env)
+  ctx(!!enexpr(x), .ctx = "cols", asis = asis)
 }
+
 
 #' @rdname plyxp-context
 #' @description
@@ -66,17 +99,7 @@ col_ctx <- function(x, asis = FALSE) {
 #'
 #' @export
 row_ctx <- function(x, asis = FALSE) {
-  env <- peek_ctx("plyxp:::caller_env")
-  biocmanager <- peek_ctx("plyxp:::manager")
-  ctx <- biocmanager$ctx
-  if (ctx == "rows") rlang::abort("`row_ctx()` within rows(...) is redunant")
-  quo <- new_quosure(enexpr(x), env = env)
-  bot_env <- biocmanager$extended[["rows"]]
-  if (asis) {
-    bot_env <- parent.env(bot_env)
-  }
-  mask <- new_data_mask(bot_env, top_env)
-  eval_tidy(quo, data = mask, env = env)
+  ctx(!!enexpr(x), .ctx = "rows", asis = asis)
 }
 
 #' @rdname plyxp-context
@@ -85,17 +108,7 @@ row_ctx <- function(x, asis = FALSE) {
 #'
 #' @export
 assay_ctx <- function(x, asis = FALSE) {
-  env <- peek_ctx("plyxp:::caller_env")
-  biocmanager <- peek_ctx("plyxp:::manager")
-  ctx <- biocmanager$ctx
-  if (ctx == "assays") rlang::abort("`assay_ctx()` at top level ... is redundant")
-  quo <- new_quosure(enexpr(x), env = env)
-  bot_env <- biocmanager$extended[["assays"]]
-  if (asis) {
-    bot_env <- parent.env(bot_env)
-  }
-  mask <- new_data_mask(bot_env, top_env)
-  eval_tidy(quo, data = mask, env = env)
+  ctx(!!enexpr(x), .ctx = "assays", asis = asis)
 }
 
 
