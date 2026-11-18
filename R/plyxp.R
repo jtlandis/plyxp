@@ -44,7 +44,12 @@ new_plyxp_manager.SummarizedExperiment <- function(obj, ...) {
   expanded <- expand_groups2(groups)
   nr <- nrow(obj)
   nc <- ncol(obj)
-  shared_ctx_env <- prepare_shared_ctx_env(groups = groups, expanded = expanded)
+  top_env <- new_top_env()
+  shared_ctx_env <- prepare_shared_ctx_env(
+    groups = groups,
+    expanded = expanded,
+    top_env = top_env
+  )
 
   mask_assay <- plyxp_assay$new(
     assays_(obj),

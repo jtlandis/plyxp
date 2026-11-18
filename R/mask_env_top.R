@@ -38,31 +38,44 @@ poke_ctx_local <- function(name, value) {
 # data masks.
 # If future extensions need access to additional functions, they should consider
 # creating their own top_env, or open a PR to add it here.
-top_env <- new_environment(
-  data = list(
-    abort = rlang::abort,
-    vec_chop = vec_chop,
-    chop_assays_outer = chop_assays_outer,
-    enforce_2d_size = enforce_2d_size,
-    # vec_chop_assays = vec_chop_assays,
-    # vec_chop_assays_row = vec_chop_assays_row,
-    # vec_chop_assays_col = vec_chop_assays_col,
-    vec_rep = vec_rep,
-    vec_rep_each = vec_rep_each,
-    vec_c = vec_c,
-    list_unchop = list_unchop,
-    splice = splice,
-    # skip = skip,
-    poke_ctx = poke_ctx,
-    poke_ctx_local = poke_ctx_local,
-    peek_ctx = peek_ctx,
-    .current_group_id = 0L,
-    .mask_manager = NULL
-  ),
-  parent = baseenv()
-)
+new_top_env <- function(...) {
+  new_environment(
+    data = list(
+      abort = rlang::abort,
+      vec_chop = vec_chop,
+      chop_assays_outer = chop_assays_outer,
+      enforce_2d_size = enforce_2d_size,
+      # vec_chop_assays = vec_chop_assays,
+      # vec_chop_assays_row = vec_chop_assays_row,
+      # vec_chop_assays_col = vec_chop_assays_col,
+      vec_rep = vec_rep,
+      vec_rep_each = vec_rep_each,
+      vec_c = vec_c,
+      list_unchop = list_unchop,
+      splice = splice,
+      # skip = skip,
+      poke_ctx = poke_ctx,
+      poke_ctx_local = poke_ctx_local,
+      peek_ctx = peek_ctx,
+      .subset = .subset,
+      .subset2 = .subset2,
+      `[` = `[`,
+      `[[` = `[[`,
+      `[<-` = `[<-`,
+      `[[<-` = `[[<-`,
+      `{` = `{`,
+      `(` = `(`,
+      list = list,
+      .current_group_id = 0L,
+      .mask_manager = NULL
+    ),
+    parent = emptyenv()
+  )
+}
 
-bot_env <- new.env(parent = top_env)
+# top_env <-
+#
+# bot_env <- new.env(parent = top_env)
 
 plyxp_group_ids2 <- function(
   groups,
@@ -149,7 +162,7 @@ plyxp_group_ids2 <- function(
 # provides most of the connectivity for tracking how other
 # contexts should collect certain data. Most of this headache is to support
 # grouping operations.
-prepare_shared_ctx_env <- function(groups, expanded) {
+prepare_shared_ctx_env <- function(groups, expanded, top_env) {
   # ind_d <- attr(groups, "obj_dim")
 
   inf_assay <- plyxp_group_ids2(groups, expanded, "assays")
@@ -246,7 +259,7 @@ prepare_shared_ctx_env <- function(groups, expanded) {
       #            cols = max(`.cols::.indices_group_id`)) |>
       #  as.list()
     ),
-    parent = bot_env
+    parent = top_env
   )
 
   # set of active bindings to retrieve above info dynamically

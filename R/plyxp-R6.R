@@ -259,7 +259,7 @@ plyxp_mask <- R6::R6Class(
     #' @param quo a quosure to evaluate
     #' @param env an environment to search after mask
     eval = function(quo, env = caller_env()) {
-      mask <- new_data_mask(private$env_mask_bind, top = private$.top_env)
+      mask <- self$new_data_mask(private$env_mask_bind)
       trans <- attr(quo, "plyxp:::transform")
       if (!is.null(trans)) {
         exp <- quo_get_expr(quo)
@@ -272,6 +272,9 @@ plyxp_mask <- R6::R6Class(
         }
       }
       eval_tidy(quo, data = mask, env = env)
+    },
+    new_data_mask = function(bottom) {
+      new_data_mask(bottom, top = private$.top_env)
     }
   ),
   active = list(
