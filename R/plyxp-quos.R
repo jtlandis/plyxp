@@ -101,7 +101,6 @@ plyxp_enquos <- function(
   .trans = list(),
   .exclude_empty = TRUE
 ) {
-  # browser()
   # frame <- parent.frame()
   # expr <- quote(enquos(...))
   quosures <- enquos(...)

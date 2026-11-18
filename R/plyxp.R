@@ -41,7 +41,7 @@ new_plyxp_manager.PlySummarizedExperiment <- function(obj, ...) {
 #' @export
 new_plyxp_manager.SummarizedExperiment <- function(obj, ...) {
   groups <- group_details(obj)
-  expanded <- expand_groups2(groups$row_groups, groups$col_groups)
+  expanded <- expand_groups2(groups)
   nr <- nrow(obj)
   nc <- ncol(obj)
   shared_ctx_env <- prepare_shared_ctx_env(groups = groups, expanded = expanded)

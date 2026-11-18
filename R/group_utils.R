@@ -1,7 +1,11 @@
 #' @importFrom dplyr bind_cols reframe across everything group_vars
 
 # faster implementation
-expand_groups2 <- function(.rows, .cols) {
+expand_groups2 <- function(details) {
+  .rows <- details$row_groups
+  .cols <- details$col_groups
+  rows_grouped <- is_row_grouped_details(details)
+  cols_grouped <- is_col_grouped_details(details)
   names(.rows) <- sprintf(".rows::%s", names(.rows))
   names(.cols) <- sprintf(".cols::%s", names(.cols))
   .nrow <- nrow(.rows)
@@ -31,7 +35,9 @@ expand_groups2 <- function(.rows, .cols) {
       `plyxp:::unique_col_ind` = ((seq_len(.ncol) -
         1L) *
         .nrow) +
-        1L
+        1L,
+      rows_grouped = rows_grouped,
+      cols_grouped = cols_grouped
     ),
     check = FALSE
   )
@@ -152,14 +158,14 @@ into_dimlist <- function(assay_ind, ndims) {
   # groups when constructing the object
   out <- rep(list(rlang::missing_arg()), ndims)
   row_chops <- attr(assay_ind, "plyxp:::row_chop_ind")
-  if (!is.null(row_chops)) {
+  if (is_row_grouped_details(assay_ind)) {
     out[[1L]] <- vctrs::vec_slice(
       row_chops,
       attr(assay_ind, "plyxp:::unique_row_ind")
     )
   }
   col_chops <- attr(assay_ind, "plyxp:::col_chop_ind")
-  if (!is.null(col_chops)) {
+  if (is_col_grouped_details(assay_ind)) {
     out[[2L]] <- vctrs::vec_slice(
       col_chops,
       attr(assay_ind, "plyxp:::unique_col_ind")
@@ -170,51 +176,83 @@ into_dimlist <- function(assay_ind, ndims) {
 
 chop_assays_outer <- function(obj, .ind) {
   dimlist <- into_dimlist(.ind, length(dim(obj)))
-  chop_dims_outer(obj, dimlist)
+  chop_assays_2d(obj, dimlist)
 }
 
-chop_dims_outer <- function(obj, .dims) {
-  # is_missing <- vapply(.dims, rlang::is_missing, FUN.VALUE = logical(1))
-  n <- length(.dims)
-  nlens <- lengths(.dims)
-  out_size <- Reduce(`*`, nlens, right = TRUE, accumulate = 1L)
-
-  curr_dim <- n
-  obj_slice <- NULL
-  objs <- out <- vector("list", out_size[[1L]])
-  objs[[1L]] <- out[[1L]] <- obj
-  n_obj <- 1L
-  slice_expr <- expr(.slice)
-  dim_args <- vec_rep(list(rlang::missing_arg()), n)
-  while (curr_dim > 0) {
-    .slices <- .dims[[curr_dim]]
-
-    i_seq <- seq_len(nlens[curr_dim])
-    nn <- length(i_seq)
-    n_out <- out_size[curr_dim]
-    out_seq <- seq_len(n_out)
-
-    if (!is_missing(.slices)) {
-      dim_args[[curr_dim]] <- slice_expr
-      e <- inject(expr(obj_slice[!!!dim_args, drop = FALSE]))
-      # out <- vector("list", out_size[curr_dim])
-      for (j in seq_len(n_obj)) {
-        obj_slice <- .subset2(objs, j)
-        shift <- (j - 1L) * nn
-        for (i in i_seq) {
-          .slice <- .subset2(.slices, i)
-          out[[shift + i]] <- eval(e)
-        }
-      }
-      dim_args[[curr_dim]] <- missing_arg()
-    }
-
-    n_obj <- n_out
-    curr_dim <- curr_dim - 1L
-    objs[out_seq] <- out[out_seq]
+chop_assays_2d <- function(obj, dimlist) {
+  chopping_cols <- !rlang::is_missing(indices <- dimlist[[2L]])
+  # if this function is called, we know that dimlist is AT LEAST
+  # length 2
+  mat <- obj
+  size <- 1L
+  if (chopping_cols){
+    args <- rep(list(rlang::missing_arg()), length(dimlist))
+    args[[2]] <- quote(i)
+    e <- rlang::inject(expr(mat[!!!args, drop = FALSE]))
+    mat <- lapply(indices, \(i) eval(e))
+    size <- length(mat)
+  } else {
+    mat <- list(mat)
   }
-  out
+  chopping_rows <- !rlang::is_missing(indices <- dimlist[[1L]])
+  if (chopping_rows) {
+    vec_chop <- method(vec_chop, object = obj)
+    nrow_chop <- length(indices)
+    out <- vector("list", size * nrow_chop)
+    iseq <- seq_len(nrow_chop)
+    j <- 0L
+    while (j < size) {
+      j <- j + 1L
+      out[iseq] <- vec_chop(.subset2(mat, j), indices = indices)
+      iseq <- iseq + nrow_chop
+    }
+    return(out)
+  }
+  mat
 }
+
+# chop_dims_outer <- function(obj, .dims) {
+#   # is_missing <- vapply(.dims, rlang::is_missing, FUN.VALUE = logical(1))
+#   n <- length(.dims)
+#   nlens <- lengths(.dims)
+#   out_size <- Reduce(`*`, nlens, right = TRUE, accumulate = 1L)
+#
+#   curr_dim <- n
+#   obj_slice <- NULL
+#   objs <- out <- vector("list", out_size[[1L]])
+#   objs[[1L]] <- out[[1L]] <- obj
+#   n_obj <- 1L
+#   slice_expr <- expr(.slice)
+#   dim_args <- vec_rep(list(rlang::missing_arg()), n)
+#   while (curr_dim > 0) {
+#     .slices <- .dims[[curr_dim]]
+#
+#     i_seq <- seq_len(nlens[curr_dim])
+#     nn <- length(i_seq)
+#     n_out <- out_size[curr_dim]
+#     out_seq <- seq_len(n_out)
+#
+#     if (!is_missing(.slices)) {
+#       dim_args[[curr_dim]] <- slice_expr
+#       e <- inject(expr(obj_slice[!!!dim_args, drop = FALSE]))
+#       # out <- vector("list", out_size[curr_dim])
+#       for (j in seq_len(n_obj)) {
+#         obj_slice <- .subset2(objs, j)
+#         shift <- (j - 1L) * nn
+#         for (i in i_seq) {
+#           .slice <- .subset2(.slices, i)
+#           out[[shift + i]] <- eval(e)
+#         }
+#       }
+#       dim_args[[curr_dim]] <- missing_arg()
+#     }
+#
+#     n_obj <- n_out
+#     curr_dim <- curr_dim - 1L
+#     objs[out_seq] <- out[out_seq]
+#   }
+#   out
+# }
 
 # vec_chop_assays <- function(.data, .indices) {
 #   map2(
@@ -322,7 +360,8 @@ get_group_indices <- function(
         "plyxp:::unique_col_ind"
       ]]
 
-      # attr(out, "type") <- attr(.groups, "type")
+      attr(out, "grouped_rows") <- is_row_grouped_details(.groups)
+      attr(out, "grouped_cols") <- is_col_grouped_details(.groups)
       out
     },
     rowData = {
@@ -394,6 +433,14 @@ group_details <- function(obj) {
   #     .ncols = map_int(`.cols::.indices`, length)
   #   )
   group_data
+}
+
+is_row_grouped_details <- function(details) {
+  !isFALSE(attr(details, "grouped_rows"))
+}
+
+is_col_grouped_details <- function(details) {
+  !isFALSE(attr(details, "grouped_cols"))
 }
 
 group_ind <- function(x, n) {

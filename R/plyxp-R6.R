@@ -420,6 +420,7 @@ plyxp_mask <- R6::R6Class(
       private$.ptype[[name]] <- vec_slice(value[[1]], 0L)
       invisible(needs_unbind)
     },
+    .mask = NULL,
     .on_bind = list(),
     # data input
     .data = NULL,

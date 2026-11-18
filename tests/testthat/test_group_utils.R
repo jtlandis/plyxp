@@ -22,7 +22,7 @@ test_that("expand_groups2 works", {
   gse <- group_by(se_simple, rows(direction), cols(condition))
   details_g <- group_details(gse)
 
-  res <- expand_groups2(details_g$row_groups, details_g$col_groups)
+  res <- expand_groups2(details_g)
 
   expect_s4_class(res, "DFrame")
   expect_equal(nrow(res), 4) # 2 row groups * 2 col groups
@@ -51,7 +51,7 @@ test_that("expand_groups2 works", {
 test_that("get_group_indices works", {
   # Ungrouped returns NULL
   details <- group_details(se_simple)
-  expanded <- expand_groups2(details$row_groups, details$col_groups)
+  expanded <- expand_groups2(details)
   expect_null(get_group_indices(details, expanded, type = "assays"))
   expect_null(get_group_indices(details, expanded, type = "rowData"))
   expect_null(get_group_indices(details, expanded, type = "colData"))
@@ -59,7 +59,7 @@ test_that("get_group_indices works", {
   # Grouped
   gse <- group_by(se_simple, rows(direction), cols(condition))
   details_g <- group_details(gse)
-  expanded_g <- expand_groups2(details_g$row_groups, details_g$col_groups)
+  expanded_g <- expand_groups2(details_g)
 
   res_assays <- get_group_indices(details_g, expanded_g, type = "assays")
   expect_type(res_assays, "list")
@@ -77,7 +77,7 @@ test_that("get_group_indices works", {
   # Grouped by row only - check rowData and colData
   gse_row <- group_by(se_simple, rows(direction))
   details_row <- group_details(gse_row)
-  expanded_row <- expand_groups2(details_row$row_groups, details_row$col_groups)
+  expanded_row <- expand_groups2(details_row)
 
   res_rowData <- get_group_indices(details_row, expanded_row, type = "rowData")
   expect_equal(length(res_rowData), 2)
@@ -96,7 +96,7 @@ test_that("sequence of calls in new_plyxp_manager.SummarizedExperiment works", {
   expect_s4_class(groups$row_groups, "DFrame")
   expect_s4_class(groups$col_groups, "DFrame")
 
-  expanded <- expand_groups2(groups$row_groups, groups$col_groups)
+  expanded <- expand_groups2(groups)
   expect_s4_class(expanded, "DFrame")
   expect_equal(nrow(expanded), 4)
 

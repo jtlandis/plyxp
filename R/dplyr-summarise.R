@@ -200,6 +200,7 @@ summarize_se_impl <- function(
 
   # we should have some type of value to view from
   # assays as it was enforced earlier.
+  # I CHANGED THIS CALLING FUNCTION EARLIER, FIX IT
   assay_data <- assert_chops_size(
     assay_chops,
     size = row_chops_sizes * col_chops_sizes
