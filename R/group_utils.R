@@ -279,26 +279,12 @@ chop_assays_2d <- function(obj, dimlist) {
 #   )
 # }
 
-create_groups <- function(.data, .rename = ".indices") {
+create_groups <- function(.data) {
   # check if length > 0
   if (is_empty(.data)) {
     return(NULL)
   }
-  grouped <- .data |>
-    vec_group_loc()
-  n <- nrow(grouped)
-  key <- as.list(grouped$key)
-  data <- list(
-    grouped$loc,
-    seq_len(n)
-  )
-  names(data) <- sprintf(c("%s", "%s_group_id"), .rename)
-  S4Vectors::new2(
-    "DFrame",
-    listData = c(key, data),
-    nrows = n,
-    check = FALSE
-  )
+  as_index_grouping(.data)
 }
 
 

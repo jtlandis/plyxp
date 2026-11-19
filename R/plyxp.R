@@ -38,8 +38,17 @@ new_plyxp_manager.PlySummarizedExperiment <- function(obj, ...) {
   new_plyxp_manager(se(obj), ...)
 }
 
+group_details <- function(se) {
+  group_data <- group_data_se_impl(se)
+  nr <- nrow(se)
+  nc <- ncol(se)
+  grouped_rows <- is.null(group_data$row_groups)
+  grouped_cols <- is.null(group_data$col_groups)
+}
+
 #' @export
 new_plyxp_manager.SummarizedExperiment <- function(obj, ...) {
+
   groups <- group_details(obj)
   expanded <- expand_groups2(groups)
   nr <- nrow(obj)
