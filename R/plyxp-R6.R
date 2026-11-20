@@ -303,12 +303,39 @@ plyxp_mask <- R6::R6Class(
   ),
   private = list(
     init_current_group_info = function() {
-      private$env_current_group_info <- new_environment(
+      l <- length(private$.data)
+      env <- new_environment(
         list(
-          .indices = private$.indices
+          .indices = private$.indices,
+          .is_grouped = !is.null(private$.indices),
+          `plyxp:::ctx:::group_id` = 1L,
+          `plyxp:::ctx:::n_groups` = if(is.null(private$.indices)) 1L else vec_size(private$.indices)
         ),
         private$.shared_env
       )
+      rlang::env_bind_lazy(
+        env,
+        .eval_env = env,
+        `plyxp:::group:::size` = if (.is_grouped) lengths(.indices) else if (l) vec_size(private$.data[[1]]) else 0L
+      )
+      rlang::env_bind_active(
+        env,
+        `plyxp:::ctx:::n` = rlang::new_function(
+          pairlist(),
+          quote(.subset2(`plyxp:::group:::size`, `plyxp:::ctx:::group_id`))
+        )
+      )
+      env$n  <- new_function(
+        pairlist(),
+        quote(`plyxp:::ctx:::n`),
+        env
+      )
+      env$cur_group_id <- new_function(
+        pairlist(),
+        quote(`plyxp:::ctx:::group_id`),
+        env
+      )
+      private$env_current_group_info <- env
     },
     init_foreign_data = function() {
       private$env_foreign_data <- new.env(
@@ -510,21 +537,64 @@ plyxp_assay <- R6::R6Class(
       } else {
         unchop_2d(
           data,
-          row_ind = attr(private$.indices, "plyxp:::row_chop_ind")[attr(
-            private$.indices,
-            "plyxp:::unique_row_ind"
-          )],
-          col_ind = attr(private$.indices, "plyxp:::col_chop_ind")[attr(
-            private$.indices,
-            "plyxp:::unique_col_ind"
-          )]
+          row_ind = unreplicate(private$.indices$rows),
+          col_ind = unreplicate(private$.indices$cols)
         )
       }
       unchopped
     }
   ),
   private = list(
-    get_chop_fun = function() {
+    init_current_group_info = function() {
+      super$init_current_group_info()
+      env <- private$env_current_group_info
+      # rlang::env_unbind(
+      #   env,
+      #   "plyxp:::group:::size"
+      # )
+      rlang::env_bind_lazy(
+        env,
+        .is_grouped_rows = !is.null(.indices$rows),
+        .is_grouped_cols = !is.null(.indices$cols),
+        `plyxp:::group:::nrow` = local({
+          if (.is_grouped_rows) {
+            lens <- .indices$rows
+            unreplicate(lens) <- lengths(unreplicate(lens))
+            as.vector(lens)
+          } else {
+            vctrs::vec_rep(.nrow, `plyxp:::ctx:::n_groups`)
+          }
+        }),
+        `plyxp:::group:::ncol` = local({
+          browser()
+          if (.is_grouped_cols) {
+            lens <- .indices$cols
+            unreplicate(lens) <- lengths(unreplicate(lens))
+            as.vector(lens)
+          } else {
+            vctrs::vec_rep(.ncol, `plyxp:::ctx:::n_groups`)
+          }
+        }),
+        `plyxp:::group:::size` = `plyxp:::group:::ncol` * `plyxp:::group:::nrow`,
+        .eval_env = env
+      )
+
+      rlang::env_bind_active(
+        env,
+        `plyxp:::ctx:::nrow` = rlang::new_function(
+            pairlist,
+            expr(.subset2(`plyxp:::group:::nrow`, `plyxp:::ctx:::group_id`)),
+            env
+        ),
+        `plyxp:::ctx:::ncol` = rlang::new_function(
+            pairlist,
+            expr(.subset2(`plyxp:::group:::ncol`, `plyxp:::ctx:::group_id`)),
+            env
+        )
+      )
+
+    },
+     get_chop_fun = function() {
       .indices <- private$.indices
       if (is.null(.indices)) {
         # private$.e <- private$.env_col_chop <- private$env_data_chop
