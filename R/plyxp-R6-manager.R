@@ -27,16 +27,50 @@ plyxp_manager <- R6::R6Class(
     #' @param .masks list of named plyxp objects
     #' @param .ctx_env shared context environment
     #' @param .extended_env other extended environments
-    initialize = function(.data, .masks, .ctx_env, .extended_env) {
+    initialize = function(.data, .masks, .ctx_env = NULL, .extended_env = NULL) {
       private$.data <- .data
       private$.masks <- .masks
-      private$.ctx_env <- .ctx_env
+      self$ctx <-  names(.masks)[1L]
+      # private$.ctx_env <- .ctx_env
+      # private$.ctx_env[["plyxp:::ctx"]] <-
       private$.extended_env <- .extended_env
     },
     #' @description
     #' provides a sequence for iterate over the groups
     along_ctx = function() {
-      seq_len(private$.ctx_env[["plyxp:::n_groups"]])
+      seq_len(self$n_groups)
+    },
+    #' @description
+    #'   installs a link between two contexts via a
+    #'   view_spec object. Currently experimental and not working!
+    #' @param view_spec view specification made view [new_view_spec()]
+    #' @param pronoun_name name of the pronoun to be created. defaults to
+    #'   `sprintf(".%s", view_spec$ctx)`
+    #' @return self
+    link_ctx = function(view_spec, pronoun_name = NULL) {
+      pronoun_name <- pronoun_name %||% view_spec$ctx
+      masks <- self$masks
+      from_mask <- masks[[view_spec$from]]
+      from_envs <- from_mask$environments
+      # data <- from_mask$new_data_mask(from_envs@env_mask_bind)
+      # view <- eval_tidy(quote(link_view(self, view_spec)), data = data)
+      view <- link_view(self, view_spec)
+      # add pronouns
+      from_envs@env_foreign_data |>
+        env_bind(
+          ".{pronoun_name}" := as_data_pronoun(view$reshape_access),
+          ".{pronoun_name}_asis" := as_data_pronoun(view$asis_access)
+        )
+      # make everything available now.
+      ctx_mask <- masks[[view_spec$ctx]]
+      lapply(ctx_mask$names, view$bind_new)
+      ctx_mask$on_bind(view$bind_new)
+      extended_ctxs <- private$.extended_env
+      ctxs <- extended_ctxs[[view_spec$ctx]]
+      ctxs[[view_spec$from]] <- view
+      extended_ctxs[[view_spec$ctx]] <- ctxs
+      private$.extended_env <- extended_ctxs
+      invisible(self)
     },
     #' @description
     #' eval an expression in the current context
@@ -96,10 +130,13 @@ plyxp_manager <- R6::R6Class(
     #' @field ctx get and set the current context
     ctx = function(ctx) {
       if (!missing(ctx)) {
-        private$.ctx_env[["plyxp:::ctx"]] <- match.arg(
+        new_ctx <- match.arg(
           ctx,
-          c("assays", "rows", "cols")
+          names(private$.masks)
         )
+        mask <- private$.masks[[new_ctx]]
+        private$.ctx_env <- mask$environments@env_current_group_info
+        private$.ctx_env[["plyxp:::ctx"]] <- new_ctx
       }
       private$.ctx_env[["plyxp:::ctx"]]
     },
@@ -115,7 +152,7 @@ plyxp_manager <- R6::R6Class(
       if (!missing(value)) {
         stop("`$n_groups` is read only")
       }
-      private$.ctx_env[["plyxp:::n_groups"]]
+      private$.ctx_env[["plyxp:::ctx:::n_groups"]]
     },
     #' @field group_id get and set the current context plyxp group id
     group_id = function(id) {

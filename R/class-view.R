@@ -104,7 +104,6 @@ link_view <- function(bm, .view) {
     env_view,
     .__cache_map__. = !!new_quosure(
       expr({
-        browser()
         .res <- lapply(
           seq_len(`plyxp:::ctx:::n_groups`),
           .map_fn
@@ -203,7 +202,7 @@ link_view <- function(bm, .view) {
       {
         # stopifnot(length(!!name_sym)!=.__from_n_groups__.)
         map2(
-          .x = (!!name_sym)[.__uniq_indx__.], seq_len(.__from_n_groups__.),
+          .x = !!name_sym, seq_len(`plyxp:::ctx:::n_groups`),
           .f = \(.x, .i) .y
         )
       },
@@ -219,7 +218,7 @@ link_view <- function(bm, .view) {
   )
   reshape_access_view <- new.env(parent = reshape_view)
   reshape_access_bind <- add_bind(
-    .expr = quote(.subset2(!!name_sym, .from[["plyxp:::ctx:::group_id"]])),
+    .expr = quote(.subset2(!!name_sym, .mapper)),
     .env_expr = reshape_view,
     .env_bind = reshape_access_view,
     type = "active"

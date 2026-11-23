@@ -157,19 +157,11 @@ into_dimlist <- function(assay_ind, ndims) {
   # using unique may change the expected number of
   # groups when constructing the object
   out <- rep(list(rlang::missing_arg()), ndims)
-  row_chops <- attr(assay_ind, "plyxp:::row_chop_ind")
-  if (is_row_grouped_details(assay_ind)) {
-    out[[1L]] <- vctrs::vec_slice(
-      row_chops,
-      attr(assay_ind, "plyxp:::unique_row_ind")
-    )
+  if (!is.null(rows <- assay_ind$rows)) {
+    out[[1L]] <- as.list(unreplicate(rows))
   }
-  col_chops <- attr(assay_ind, "plyxp:::col_chop_ind")
-  if (is_col_grouped_details(assay_ind)) {
-    out[[2L]] <- vctrs::vec_slice(
-      col_chops,
-      attr(assay_ind, "plyxp:::unique_col_ind")
-    )
+  if (!is.null(cols <- assay_ind$cols)) {
+    out[[2L]] <- as.list(unreplicate(cols))
   }
   out
 }
@@ -455,19 +447,30 @@ slice_group_data <- function(groups, indices, .size, .preserve = FALSE) {
 }
 
 
-unchop_2d <- function(lst, row_ind, col_ind) {
+unchop_2d <- function(lst, row_ind = NULL, col_ind = NULL) {
   dims <- lapply(lst, dim)
   ndims <- vctrs::vec_size_common(!!!dims)
+
+  dim_args <- rep(list(rlang::missing_arg()), ndims)
+  if (is.null(row_ind)) {
+    row_ind <- 1L
+  } else {
+    dim_args[[1L]] <- rlang::expr(i)
+    row_ind <- as.list(row_ind)
+  }
+  if (is.null(col_ind)) {
+    col_ind <- 1L
+  } else {
+    dim_args[[2L]] <- rlang::expr(j)
+    col_ind <- as.list(col_ind)
+  }
+  exprn <- expr(rlang::inject(out[!!!dim_args] <- lst[[k]]))
+
   total_size <- sum(vapply(dims, prod, FUN.VALUE = numeric(1)))
   nrow <- sum(vapply(dims[seq_along(row_ind)], `[`, FUN.VALUE = numeric(1), 1))
   col_slice <- (seq_along(col_ind) - 1L) * length(row_ind) + 1L
   ncol <- sum(vapply(dims[col_slice], `[`, FUN.VALUE = numeric(1), 2))
-  dim_args <- c(
-    list(rlang::expr(i)),
-    list(rlang::expr(j)),
-    rep(list(rlang::missing_arg()), ndims - 2L)
-  )
-  exprn <- expr(rlang::inject(out[!!!dim_args] <- lst[[k]]))
+
   out <- vector(typeof(lst[[1]]), total_size)
   out <- if (ndims == 2) {
     matrix(out, nrow = nrow, ncol = ncol)

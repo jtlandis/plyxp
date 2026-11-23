@@ -40,7 +40,7 @@ poke_ctx_local <- function(name, value) {
 # creating their own top_env, or open a PR to add it here.
 new_top_env <- function(...) {
   new_environment(
-    data = list(
+    data = rlang::list2(
       abort = rlang::abort,
       vec_chop = vec_chop,
       chop_assays_outer = chop_assays_outer,
@@ -67,9 +67,10 @@ new_top_env <- function(...) {
       `(` = `(`,
       list = list,
       .current_group_id = 0L,
-      .mask_manager = NULL
+      .mask_manager = NULL,
+      ...
     ),
-    parent = emptyenv()
+    parent = parent.frame()
   )
 }
 

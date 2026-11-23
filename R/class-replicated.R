@@ -59,19 +59,31 @@ setMethod("show", "Replicated", function(object) {
   show(object@data)
 })
 
-S7::method(vec_rep, getClass("ReplicatedTimes")) <- function(x, times, ...) {
+S7::method(vec_rep, getClass("ReplicatedTimes")) <- function(x, times, ...,
+error_call = caller_env(),
+x_arg = "x",
+times_arg = "times") {
   new_Replicated(x@data, times = x@times * times)
 }
 
-S7::method(vec_rep, getClass("ReplicatedEach")) <- function(x, times, ...) {
+S7::method(vec_rep, getClass("ReplicatedEach")) <- function(x, times, ...,
+error_call = caller_env(),
+x_arg = "x",
+times_arg = "times") {
   new_Replicated(x, times = times)
 }
 
-S7::method(vec_rep_each, getClass("ReplicatedTimes")) <- function(x, times, ...) {
+S7::method(vec_rep_each, getClass("ReplicatedTimes")) <- function(x, times, ...,
+error_call = caller_env(),
+x_arg = "x",
+times_arg = "times") {
   new_Replicated(x, times = times, each = TRUE)
 }
 
-S7::method(vec_rep_each, getClass("ReplicatedEach")) <- function(x, times, ...) {
+S7::method(vec_rep_each, getClass("ReplicatedEach")) <- function(x, times, ...,
+error_call = caller_env(),
+x_arg = "x",
+times_arg = "times") {
   new_Replicated(x@data, times = x@times * times, each = TRUE)
 }
 

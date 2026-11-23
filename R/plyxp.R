@@ -38,12 +38,26 @@ new_plyxp_manager.PlySummarizedExperiment <- function(obj, ...) {
   new_plyxp_manager(se(obj), ...)
 }
 
-group_details <- function(se) {
+group_details2 <- function(se) {
   group_data <- group_data_se_impl(se)
-  nr <- nrow(se)
-  nc <- ncol(se)
-  grouped_rows <- is.null(group_data$row_groups)
-  grouped_cols <- is.null(group_data$col_groups)
+
+  grouped_rows <- !is.null(.rows <- group_data$row_groups)
+  grouped_cols <- !is.null(.cols <- group_data$col_groups)
+
+  if (grouped_rows && grouped_cols) {
+    out <- S4Vectors::DataFrame(
+      rows = S4Vectors::I(Replicated(.rows, length(.cols))),
+      cols = S4Vectors::I(Replicated(.cols, length(.rows), each = TRUE))
+    )
+    return(out)
+  }
+  if (grouped_rows) {
+    return(S4Vectors::DataFrame(rows = S4Vectors::I(.rows)))
+  }
+  if (grouped_cols) {
+    return(S4Vectors::DataFrame(cols = S4Vectors::I(.cols)))
+  }
+  NULL
 }
 
 #' @export
