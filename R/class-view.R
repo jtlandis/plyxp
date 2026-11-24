@@ -136,7 +136,8 @@ link_view <- function(bm, .view) {
       expr(unique(.__cache_map__.)),
       env_view
     ),
-    .__from_n_groups__. = !!new_quosure(expr(vec_size(.indices)), env_from)
+    .__from_n_groups__. = !!new_quosure(expr(vec_size(.indices)), env_from),
+    .__rev_map__. = !!new_quosure(expr(vctrs::list_unchop(base::as.list(base::seq_len(.__n_uniq__.)), indices = .__cache_map__.)), env_view)
   )
   if (length(.view$installs)) {
     env_bind_lazy(
@@ -201,8 +202,9 @@ link_view <- function(bm, .view) {
     .expr = substitute(
       {
         # stopifnot(length(!!name_sym)!=.__from_n_groups__.)
+        browser()
         map2(
-          .x = !!name_sym, seq_len(`plyxp:::ctx:::n_groups`),
+          .x = (!!name_sym)[.__rev_map__.], seq_len(`plyxp:::ctx:::n_groups`),
           .f = \(.x, .i) .y
         )
       },
