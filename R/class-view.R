@@ -225,7 +225,7 @@ link_view <- function(bm, .view) {
   )
   reshape_access_view <- new.env(parent = reshape_view)
   reshape_access_bind <- add_bind(
-    .expr = quote(.subset2(!!name_sym, .mapper)),
+    .expr = quote(.subset2(!!name_sym, .from[["plyxp:::ctx:::group_id"]])),
     .env_expr = reshape_view,
     .env_bind = reshape_access_view,
     type = "active"
