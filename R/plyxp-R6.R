@@ -324,7 +324,8 @@ plyxp_mask <- R6::R6Class(
         env,
         `plyxp:::ctx:::n` = rlang::new_function(
           pairlist(),
-          quote(.subset2(`plyxp:::group:::size`, `plyxp:::ctx:::group_id`))
+          quote(.subset2(`plyxp:::group:::size`, `plyxp:::ctx:::group_id`)),
+          env
         )
       )
       env$n  <- new_function(
