@@ -1,4 +1,4 @@
-
+## connection between rows and assays
 row_from_assay <- new_view_spec(
     "rows", "assays",
     # installs from `from`
@@ -18,33 +18,11 @@ assay_from_row <- new_view_spec(
   .__is_grouped_rows__. = .ctx[[".is_grouped_rows"]],
   .__is_grouped_cols__. = .ctx[[".is_grouped_cols"]],
   .__ordered_cols__. = order(list_unchop(as.list(unreplicate(.ctx$.indices$cols)))),
+   #  .ncol_groups  is only forced if .__is_goruped_cols__. is TRUE
+   # from the mapper argument
   .ncol_groups = vec_size(unreplicate(.ctx$.indices$cols)),
-  .nrow_groups = if (.__is_grouped_rows__.) vec_size(unreplicate(.ctx$.indices$rows)) else 1L,
+  .nrow_groups = `plyxp:::ctx:::n_groups`,
   .col_shift = (seq_len(.ncol_groups) - 1L) * .nrow_groups,
-  .ncols = if (.__is_grouped_cols__.) {
-    cols <- .ctx$.indices$cols
-    ucols <- unreplicate(cols, TRUE)
-    unreplicate(cols) <- lengths(ucols)
-    as.vector(cols)
-  } else {
-    n <- .__from_n_groups__.
-    if (n == 0L) {
-      n <- 1L
-    }
-    vec_rep(.ncol, n)
-  },
-  .nrows = if (.__is_grouped_rows__.) {
-    rows <- .ctx$.indices$rows
-    urows <- unreplicate(rows, TRUE)
-    unreplicate(rows) <- lengths(urows)
-    as.vector(rows)
-  } else {
-    n <- .__from_n_groups__.
-    if (n == 0L) {
-      n <- 1L
-    }
-    vec_rep(.nrow, n)
-  },
   mapper = ~ {if (.__is_grouped_cols__.) {
     .col_shift + .x
   } else {.x}},
