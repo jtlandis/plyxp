@@ -73,11 +73,11 @@ link_view <- function(bm, .view) {
   # env_from is a branch from where we are at the top level
   env_from <- env(from_envs@env_mask_bind)
   # setup map function
-  env_from$.map_fn <- new_function(
-    pairlist2(.x = ),
-    f_rhs(.view$mapper),
-    env = env_from
-  )
+  # env_from$.map_fn <- new_function(
+  #   pairlist2(.x = ),
+  #   f_rhs(.view$mapper),
+  #   env = env_from
+  # )
   # provide access to the view context group info
   env_bind(
     env_from,
@@ -90,6 +90,12 @@ link_view <- function(bm, .view) {
   env_bind_lazy(
     env_from,
     !!!lapply(.view$installs, new_quosure, env = env_from)
+  )
+
+  env_view$.map_fn <- new_function(
+    pairlist2(.x = ),
+    f_rhs(.view$mapper),
+    env = env_view
   )
 
   # if ...cache_map is ever triggered
@@ -105,7 +111,7 @@ link_view <- function(bm, .view) {
     .__cache_map__. = !!new_quosure(
       expr({
         .res <- lapply(
-          seq_len(`plyxp:::ctx:::n_groups`),
+          seq_len(.from[["plyxp:::ctx:::n_groups"]]),
           .map_fn
         )
         # ideally this releases the environment made from `from`  ctx
@@ -115,7 +121,7 @@ link_view <- function(bm, .view) {
         )
         .res
       }),
-      env_from
+      env_view
     ),
     .__uniq_indx__. = !!new_quosure(
       expr({
