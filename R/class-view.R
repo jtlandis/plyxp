@@ -202,9 +202,8 @@ link_view <- function(bm, .view) {
     .expr = substitute(
       {
         # stopifnot(length(!!name_sym)!=.__from_n_groups__.)
-        browser()
         map2(
-          .x = (!!name_sym)[.__rev_map__.], seq_len(`plyxp:::ctx:::n_groups`),
+          .x = (!!name_sym)[.__uniq_indx__.], seq_len(.from[["plyxp:::ctx:::n_groups"]]),
           .f = \(.x, .i) .y
         )
       },
