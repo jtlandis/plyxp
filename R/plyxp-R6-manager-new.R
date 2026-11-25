@@ -145,12 +145,18 @@ new_manager <- function(obj) {
 
   mm$link_ctx(row_from_assay)
   mm$link_ctx(assay_from_row)
+  mm$link_ctx(col_from_assay)
+  mm$link_ctx(assay_from_col)
+  mm$link_ctx(rows_from_cols)
+  mm$link_ctx(cols_from_rows)
 
  mm$ctx <- "assays"
-  mm$eval(plyxp_quo(.rows$length, ctx = "assays", is_named = TRUE, name = "foo"))
+  mm$eval(plyxp_quo(enforce_2d_size(.rows$length, `plyxp:::ctx:::nrow`, `plyxp:::ctx:::ncol`), ctx = "assays", is_named = TRUE, name = "foo"))
 
   mm$ctx <- "rows"
-  mm$eval(plyxp_quo(.assays$counts, ctx = "rows", is_named = FALSE))
+  mm$eval(plyxp_quo(.assays$foo, ctx = "rows", is_named = FALSE))
+
+  mm$eval(plyxp_quo(.cols$sample, ctx = "cols", is_named = FALSE))
 
   mm$results()
   mm$apply(\(m) lapply(m$names, m$unchop))
