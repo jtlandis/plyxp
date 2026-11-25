@@ -241,6 +241,11 @@ link_view <- function(bm, .view) {
       ),
       top_env = env_view,
       bot_env = reshape_view,
+      .lazy_views = list(
+        chop = chops_view,
+        asis = asis_view,
+        reshape = reshape_view
+      ),
       asis_access = asis_access_view,
       reshape_access = reshape_access_view
     ),
@@ -258,11 +263,29 @@ link_view <- function(bm, .view) {
   out$rebind <- new_function(
     alist(name = ),
     expr({
+      # if they old bindings were never forced then we
+      # may unbinding first to ensure that the "on_bind"
+      # functions dont force lazy evaulation of previous structure
+      lapply(.lazy_views, rlang::env_unbind, nms = name)
       lapply(on_bind, \(fn, nm) fn(nm), nm = name)
       invisible(NULL)
     }),
     env = out
   )
+  out$bind <- structure(new_function(
+    alist(name = ),
+    expr({
+      query <- .subset2(.lazy_views, 1L)
+      # || rlang::env_binding_are_lazy(.subset2(.views, 1L), nms = name)
+      if (rlang::env_has(query, nms = name)) {
+        # if env has this binding, we can assume "on_new_bind" has already been placed.
+        rebind(name)
+      } else {
+        bind_new(name)
+      }
+    }),
+    env = out
+  ), class = c("view_bind", "function"))
 
   class(out) <- "View"
   attr(out, "ctx") <- .view$ctx

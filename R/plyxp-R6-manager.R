@@ -64,7 +64,7 @@ plyxp_manager <- R6::R6Class(
       # make everything available now.
       ctx_mask <- masks[[view_spec$ctx]]
       lapply(ctx_mask$names, view$bind_new)
-      ctx_mask$on_bind(view$bind_new)
+      ctx_mask$on_bind(view$bind)
       extended_ctxs <- private$.extended_env
       ctxs <- extended_ctxs[[view_spec$ctx]]
       ctxs[[view_spec$from]] <- view

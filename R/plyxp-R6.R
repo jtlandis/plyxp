@@ -217,7 +217,9 @@ plyxp_mask <- R6::R6Class(
       if (needs_unbind) {
         for (i in seq_along(binding_funcs)) {
           func <- binding_funcs[[i]]
-          env_unbind(attr(func, "plyxp:::binding_env"), name)
+          if (!inherits(func, "view_bind")) {
+            env_unbind(attr(func, "plyxp:::binding_env"), name)
+          }
           func(name)
         }
       } else {
