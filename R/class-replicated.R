@@ -1,3 +1,5 @@
+#' @include vctrs-S4-rep.R
+
 #' @export
 setClass(
   "Replicated",

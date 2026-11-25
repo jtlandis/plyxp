@@ -63,54 +63,46 @@ group_details2 <- function(se) {
 #' @export
 new_plyxp_manager.SummarizedExperiment <- function(obj, ...) {
 
-  groups <- group_details(obj)
-  expanded <- expand_groups2(groups)
-  nr <- nrow(obj)
-  nc <- ncol(obj)
-  top_env <- new_top_env()
-  shared_ctx_env <- prepare_shared_ctx_env(
-    groups = groups,
-    expanded = expanded,
-    top_env = top_env
-  )
+  group_detail <- group_details2(obj)
 
+  .rows <- unreplicate(group_detail$rows)
+  .cols <- unreplicate(group_detail$cols)
   mask_assay <- plyxp_assay$new(
     assays_(obj),
-    get_group_indices(groups, expanded, "assay"),
-    .nrow = nr,
-    .ncol = nc,
-    .env_bot = shared_ctx_env,
-    .env_top = top_env
+    .indices = group_detail,
+    .nrow = nrow(obj),
+    .ncol = ncol(obj),
+    .env_bot = new_top_env()
   )
+
   mask_rows <- plyxp_mask$new(
     prepend_rownames(rowData(obj), column = ".features"),
-    get_group_indices(groups, expanded, "rowData"),
-    .env_bot = shared_ctx_env,
-    .env_top = top_env
+    if (is.null(.rows)) NULL else as.list(.rows),
+    .env_bot = new_top_env()
   )
+
   mask_cols <- plyxp_mask$new(
     prepend_rownames(colData(obj), column = ".samples"),
-    get_group_indices(groups, expanded, "colData"),
-    .env_bot = shared_ctx_env,
-    .env_top = top_env
+    if (is.null(.cols)) NULL else as.list(.cols),
+    .env_bot = new_top_env()
   )
 
-  extended_environments <- connect_masks(
-    mask_assays = mask_assay,
-    mask_rows = mask_rows,
-    mask_cols = mask_cols
-  )
-
-  plyxp_manager$new(
+  mm <- plyxp_manager$new(
     .data = obj,
     .masks = list(
       assays = mask_assay,
       rows = mask_rows,
       cols = mask_cols
-    ),
-    .ctx_env = shared_ctx_env,
-    .extended_env = extended_environments
+    )
   )
+
+  mm$link_ctx(row_from_assay)
+  mm$link_ctx(assay_from_row)
+  mm$link_ctx(col_from_assay)
+  mm$link_ctx(assay_from_col)
+  mm$link_ctx(rows_from_cols)
+  mm$link_ctx(cols_from_rows)
+  mm
 }
 
 plyxp_evaluate <- function(mask, quos, ctxs = NULL, env = caller_env()) {
