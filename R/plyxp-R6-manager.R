@@ -193,9 +193,25 @@ plyxp_manager_eval <- function(quo, env, n_groups, mask, private) {
     # weird bug with eval_tidy?
     # parent structure gets changed
     # on.exit(env_poke_parent(top_env, baseenv()), add = TRUE)
+    ctx_env <- private$.ctx_env
+    env_mask_bind <- mask$environments@env_mask_bind
+    new_data_mask <- mask$new_data_mask
+    trans <- attr(quo, "plyxp:::transform")
+    if (!is.null(trans)) {
+      exp <- quo_get_expr(quo)
+      quo <- quo_set_expr(
+        quo,
+        expr((!!exp) |> (!!trans)())
+      )
+      if (identical(emptyenv(), quo_get_env(quo))) {
+        quo <- quo_set_env(quo, env)
+      }
+    }
+
+    data <- new_data_mask(env_mask_bind)
     for (i in seq_len(n_groups)) {
-      private$.ctx_env[["plyxp:::ctx:::group_id"]] <- i
-      result <- mask$eval(quo, env = env)
+      ctx_env[["plyxp:::ctx:::group_id"]] <- i
+      result <- eval_tidy(quo, data = data, env = env)
       if (!is.null(result)) {
         chop_out[[i]] <- result
       }

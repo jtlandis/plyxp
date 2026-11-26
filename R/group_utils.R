@@ -141,12 +141,8 @@ group_vars_se_impl <- function(x) {
   map(
     group_data_se_impl(x),
     function(x) {
-      grep(
-        x = names(x),
-        pattern = "^.indices",
-        value = TRUE,
-        invert = TRUE
-      )
+      if (is.null(x)) return(character())
+      names(S4Vectors::mcols(x))
     }
   )
 }

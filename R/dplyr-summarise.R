@@ -97,7 +97,7 @@ summarize_se_impl <- function(
       row_group_vars <- group_vars_$row_groups
       row_group_vars <- row_group_vars[!row_group_vars %in% names(row_chops)]
       row_chops <- c(
-        as.list(.groups$row_groups[row_group_vars]),
+        as.list(S4Vectors::mcols(.groups$row_groups)[row_group_vars]),
         row_chops
       )
     }
@@ -108,7 +108,7 @@ summarize_se_impl <- function(
       .byrow <- TRUE
       row_chops_sizes <- .nrow <- 1L
       if (grouped_rows) {
-        .nrow <- nrow(.groups$row_groups)
+        .nrow <- length(.groups$row_groups)
         # group columns were either included manually,
         # or computed on. Manual inclusion is expected
         # to be correct size. if computed, the user
@@ -137,7 +137,7 @@ summarize_se_impl <- function(
       col_group_vars <- group_vars_$col_groups
       col_group_vars <- col_group_vars[!col_group_vars %in% names(col_chops)]
       col_chops <- c(
-        as.list(.groups$col_groups[col_group_vars]),
+        as.list(S4Vectors::mcols(.groups$col_groups)[col_group_vars]),
         col_chops
       )
     }
@@ -148,7 +148,7 @@ summarize_se_impl <- function(
       .byrow <- FALSE
       col_chops_sizes <- .ncol <- 1L
       if (grouped_cols) {
-        .ncol <- nrow(.groups$col_groups)
+        .ncol <- length(.groups$col_groups)
         # group columns were either included manually,
         # or computed on. Manual inclusion is expected
         # to be correct size. if computed, the user

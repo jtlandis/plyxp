@@ -95,7 +95,8 @@ method(
   class_DF
 ) <- function(x, ...) {
   out <- df_vec_group_id(x)
-  out <- unname(split(seq_len(nrow(x)), out))
+  fct <- vctrs::new_factor(out, as.character(seq_len(attr(out, "n"))))
+  out <- unname(.Internal(split(seq_len(nrow(x)), fct)))
   S4Vectors::DataFrame(
     key = S4Vectors::I(vec_slice(x, vapply(out, `[`, 1L, 1L))),
     loc = S4Vectors::I(out)
