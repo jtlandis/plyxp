@@ -5,7 +5,8 @@ Authors@R: c(
     person("Justin", "Landis", email = "jtlandis314@gmail.com", role = c("aut", "cre"),
     comment = c(ORCID = "0000-0001-5501-4934")),
     person("Michael", "Love", email = "michaelisaiahlove@gmail.com", role = "aut",
-    comment = c(ORCID = "0000-0001-8401-0545")))
+    comment = c(ORCID = "0000-0001-8401-0545")),
+    person("NIH NHGRI", role = "fnd", comment = c(grant = "R01HG009937")))
 Description: The package provides `rlang` data masks for the SummarizedExperiment class. The enables the evaluation of unquoted expression in different contexts of the SummarizedExperiment object with optional access to other contexts. The goal for `plyxp` is for evaluation to feel like a data.frame object without ever needing to unwind to a rectangular data.frame.
 License: MIT + file LICENSE
 Encoding: UTF-8
