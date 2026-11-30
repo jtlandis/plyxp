@@ -1,0 +1,18 @@
+TARGET_DIR = $(PWD)/zig/zig-out
+LIBDIR = $(TARGET_DIR)/lib
+STATLIB = $(LIBDIR)/libplyxp.a
+PKG_LIBS = -L$(LIBDIR) -lplyxp
+
+all: $(SHLIB)
+
+.PHONY: $(STATLIB)
+
+$(SHLIB): $(STATLIB)
+
+$(STATLIB):
+
+	cd zig && zig build
+
+clean:
+
+	rm -Rf $(SHLIB) $(STATLIB) $(OBJECTS) $(TARGET_DIR) $(VENDOR_DIR)
