@@ -22,8 +22,6 @@
 
 # }
 
-
-
 # you_have_loaded <- function(pkg1, pkg2, .class = NULL) {
 #   if (!is.null(.class)) {
 #     local_options(cli.message_class = .class)
@@ -109,3 +107,8 @@
 #   }
 #   res
 # }
+
+.onLoad <- function(libname, pkgname) {
+  init_plyxp_internals()
+  invisible()
+}

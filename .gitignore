@@ -2,7 +2,6 @@
 *.Rproj
 .Rhistory
 *.DS_Store
-src
 presentations/
 *.html
 *_files

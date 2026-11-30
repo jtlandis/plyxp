@@ -141,7 +141,9 @@ group_vars_se_impl <- function(x) {
   map(
     group_data_se_impl(x),
     function(x) {
-      if (is.null(x)) return(character())
+      if (is.null(x)) {
+        return(character())
+      }
       names(S4Vectors::mcols(x))
     }
   )
@@ -173,7 +175,7 @@ chop_assays_2d <- function(obj, dimlist) {
   # length 2
   mat <- obj
   size <- 1L
-  if (chopping_cols){
+  if (chopping_cols) {
     args <- rep(list(rlang::missing_arg()), length(dimlist))
     args[[2]] <- quote(i)
     e <- rlang::inject(expr(mat[!!!args, drop = FALSE]))
@@ -429,15 +431,15 @@ slice_group_data <- function(groups, indices, .size, .preserve = FALSE) {
   if (is.null(groups)) {
     return(groups)
   }
-  group_inds <- group_ind(groups$.indices, .size)
+  group_inds <- group_ind(groups@indices, .size)
   new_id <- vctrs::vec_slice(group_inds, indices)
   new_grps <- vctrs::vec_group_loc(new_id)
-  inds <- lapply(seq_len(nrow(groups)), function(i) integer())
+  inds <- lapply(seq_len(length(groups)), function(i) integer())
   inds[new_grps$key] <- new_grps$loc
-  groups$.indices <- inds
+  groups@indices <- inds
   if (!.preserve) {
-    groups <- groups[new_grps$key, ]
-    groups$.indices_group_id <- seq_len(nrow(groups))
+    groups <- groups[new_grps$key]
+    # groups$.indices_group_id <- seq_len(nrow(groups))
   }
   groups
 }

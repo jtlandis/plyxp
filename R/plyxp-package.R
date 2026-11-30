@@ -1,6 +1,7 @@
 #' @returns
 #' API for using S4 classes with rlang data masks
 #' @keywords internal
+#' @useDynLib plyxp, .registration=TRUE
 "_PACKAGE"
 
 ## usethis namespace: start

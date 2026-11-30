@@ -264,3 +264,4 @@ importFrom(vctrs,
   vec_restore,
   vec_size_common
 )
+useDynLib(plyxp, .registration=TRUE)

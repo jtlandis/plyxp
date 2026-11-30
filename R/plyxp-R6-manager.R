@@ -27,10 +27,15 @@ plyxp_manager <- R6::R6Class(
     #' @param .masks list of named plyxp objects
     #' @param .ctx_env shared context environment
     #' @param .extended_env other extended environments
-    initialize = function(.data, .masks, .ctx_env = NULL, .extended_env = NULL) {
+    initialize = function(
+      .data,
+      .masks,
+      .ctx_env = NULL,
+      .extended_env = NULL
+    ) {
       private$.data <- .data
       private$.masks <- .masks
-      self$ctx <-  names(.masks)[1L]
+      self$ctx <- names(.masks)[1L]
       # private$.ctx_env <- .ctx_env
       # private$.ctx_env[["plyxp:::ctx"]] <-
       private$.extended_env <- .extended_env
@@ -188,14 +193,14 @@ plyxp_manager <- R6::R6Class(
 # in case of an error. Need to write test
 # mutate(se, counts = stop("check rlang::env_parents()"))
 plyxp_manager_eval <- function(quo, env, n_groups, mask, private) {
-  chop_out <- vector("list", n_groups)
+  #
   if (!is.null(quo_get_expr(quo))) {
     # weird bug with eval_tidy?
     # parent structure gets changed
     # on.exit(env_poke_parent(top_env, baseenv()), add = TRUE)
-    ctx_env <- private$.ctx_env
-    env_mask_bind <- mask$environments@env_mask_bind
-    new_data_mask <- mask$new_data_mask
+    # ctx_env <- private$.ctx_env
+    envs <- mask$environments
+    # new_data_mask <- mask$new_data_mask
     trans <- attr(quo, "plyxp:::transform")
     if (!is.null(trans)) {
       exp <- quo_get_expr(quo)
@@ -208,14 +213,26 @@ plyxp_manager_eval <- function(quo, env, n_groups, mask, private) {
       }
     }
 
-    data <- new_data_mask(env_mask_bind)
-    for (i in seq_len(n_groups)) {
-      ctx_env[["plyxp:::ctx:::group_id"]] <- i
-      result <- eval_tidy(quo, data = data, env = env)
-      if (!is.null(result)) {
-        chop_out[[i]] <- result
-      }
-    }
+    # data <- new_data_mask(env_mask_bind)
+    # for (i in seq_len(n_groups)) {
+    #   ctx_env[["plyxp:::ctx:::group_id"]] <- i
+    #   result <- eval_tidy(quo, data = data, env = env)
+    #   if (!is.null(result)) {
+    #     chop_out[[i]] <- result
+    #   }
+    # }
+    top <- envs[[length(envs)]]
+    bottom <- envs@env_mask_bind
+    chop_out <- plyxp_eval_manager(
+      quo = quo,
+      env = env,
+      n_groups = n_groups,
+      priv = private,
+      top = top,
+      bot = bottom
+    )
+  } else {
+    chop_out <- vector("list", n_groups)
   }
   chop_out
 }
