@@ -10,3 +10,65 @@ authors:
     href: https://github.com/jtlandis
   Michael Love:
     href: https://mikelove.github.io
+
+reference:
+  - title: "Core dplyr Verbs"
+    desc: >
+      These functions are supported and have implementations for PlySummarizedExperiment
+    contents:
+      - mutate
+      - filter
+      - arrange
+      - slice
+      - group_by
+      - summarise
+      - pull
+      - select
+      - slice_max
+      - slice_min
+      - slice_head
+      - slice_tail
+      - slice_sample
+  - title: "Working with plyxp"
+    desc: >
+      Create or work with PlySummarizedExperiment objects
+    contents:
+      - new_plyxp
+      - plyxp
+      - plyxp_on
+      - se
+      - se<-
+  - title: "Contextual Functions"
+    desc: >
+      Syntax used to evaluate an expression in a different context of the mask
+    contents:
+      - rows
+      - cols
+      - assays_ctx
+      - rows_ctx
+      - cols_ctx
+  - title: "Contextual Pronouns"
+    desc: >
+      Pronouns available within dplyr verbs when using a PlySummarizedExperiment. These are exported for R CMD CHECK.
+    contents:
+      - .assays
+      - .assays_asis
+      - .rows
+      - .rows_asis
+      - .cols
+      - .cols_asis
+  - title: "vctrs Support"
+    desc: >
+      To have a common interface for working with S3 and S4 objects, plyxp masks several key vctrs functions as S7 generics.
+    contents:
+      - vec_size
+      - vec_slice
+      - vec_rep
+      - vec_rep_each
+      - vec_recycle
+      - vec_chop
+      - list_unchop
+      - vec_group_id
+      - vec_group_loc
+      - vec_ptype2
+      - vec_ptype_common
