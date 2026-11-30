@@ -72,3 +72,18 @@ reference:
       - vec_group_loc
       - vec_ptype2
       - vec_ptype_common
+
+navbar:
+  type: default
+  left:
+  - text: Reference
+    href: reference/index.html
+  - text: Vignettes
+    menu:
+    - text: Introduction to plyxp
+      href: articles/plyxp.html
+  - text: News
+    href: news/index.html
+  right:
+  - icon: fa-github fa-lg
+    href: https://github.com/jtlandis/plyxp
