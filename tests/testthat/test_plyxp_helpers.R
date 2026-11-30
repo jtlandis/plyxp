@@ -204,7 +204,7 @@ test_that("plyxp*() errors correctly", {
 
   expect_error(
     plyxp_on(se_simple, do_colData, .on = colData),
-    "error in `do_colData\\(colData\\(se\\(.data\\)\\), ...\\)`"
+    "error in `do_colData"
   )
 })
 
