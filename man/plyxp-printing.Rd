@@ -25,8 +25,9 @@ use_show_default()
 \item{...}{other arguments passed from \code{\link[pillar:pillar_shaft]{pillar_shaft}}}
 }
 \value{
-\code{plyxp_pillar_format} -> formatted version of your S4 vector
-\code{vec_phantom} -> integer vector with arbitrary object in \code{phatomData} attribute.
+\code{plyxp_pillar_format} returns a formatted version of your S4 vector.
+\code{vec_phantom} returns an integer vector with arbitrary object in
+the "phatomData" attribute.
 }
 \description{
 \code{plyxp} uses \link[pillar:pillar-package]{pillar} for its printing.
@@ -49,7 +50,9 @@ The default method for formatting a \code{vec_phantom()} is to call
 By default, \code{plyxp} will not affect the show method for
 \code{SummarizedExperiment} objects. The \code{PlySummarizedExperiment} object will
 always use the tibble abstraction method. If you want to use tibble
-abstraction, you may use \code{use_show_tidy()} to enable or \code{use_show_default()} #' to disable this feature. These functions are called for their side effects, #' modifying the global option
+abstraction, you may use \code{use_show_tidy()} to enable or
+\code{use_show_default()} to disable this feature. These functions are called
+for their side effects, modifying the global option
 "show_SummarizedExperiment_as_tibble_abstraction".
 
 To show an object as the tibble abstraction regardless of the set option,

@@ -55,6 +55,7 @@ setMethod(
 #' @export
 setGeneric("se", function(x) standardGeneric("se"))
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get the se slot of the PlySummarizedExperiment object
 #' @export
 setMethod("se", "PlySummarizedExperiment", function(x) x@se)
@@ -63,6 +64,7 @@ setMethod("se", "PlySummarizedExperiment", function(x) x@se)
 #' @export
 setGeneric("se<-", function(x, value) standardGeneric("se<-"))
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set the se slot of the PlySummarizedExperiment object
 #' @export
 setMethod("se<-", "PlySummarizedExperiment", function(x, value) {
@@ -70,10 +72,12 @@ setMethod("se<-", "PlySummarizedExperiment", function(x, value) {
   x
 })
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get the SummarizedExperiment object
 #' @export
 setMethod("se", "SummarizedExperiment", function(x) x)
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get the SummarizedExperiment object
 #' @export
 setMethod("se<-", "SummarizedExperiment", function(x, value) se(value))
@@ -347,12 +351,20 @@ dim.PlySummarizedExperiment <- function(x) {
 #' @title PlySummarizedExperiment Methods
 #' @description
 #' Methods from SummarizedExperiment package re-implemented for PlySummarizedExperiment.
+#'
+#' The following `SummarizedExperiment` accessors have methods for
+#' `PlySummarizedExperiment` objects and behave the same as they do for a
+#' `SummarizedExperiment`: `assays()`, `assays<-`, `assay()`, `assay<-`,
+#' `rowData()`, `rowData<-`, `colData()`, `colData<-`, `metadata()`,
+#' `metadata<-`, `rownames()`, `colnames()`, `nrow()`, `ncol()`,
+#' `dimnames()`, `dimnames<-` and `names()`.
+#'
 #' @param x PlySummarizedExperiment object
-#' @param withDimnames logical
-#' @param ... additional arguments
-#' @param i character or numeric index
+#' @param i character or numeric index of an assay.
+#' @param withDimnames logical, passed to the `SummarizedExperiment` method.
 #' @param value replacement value
-#' @param use.names logical
+#' @param use.names logical, passed to the `SummarizedExperiment` method
+#' @param ... additional arguments, passed to the `SummarizedExperiment` method.
 #' @return Replacement functions return a PlySummarizedExperiment object. Other functions will return the same object as the method from SummarizedExperiment.
 #' @examples
 #' assays(se_simple)
@@ -361,6 +373,7 @@ dim.PlySummarizedExperiment <- function(x) {
 #'
 NULL
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get the assays o the PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -386,6 +399,7 @@ set_assays <- function(
 #   out
 # }
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set the assays of the PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -394,6 +408,7 @@ setMethod(
   set_assays
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set the assays of the PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -406,6 +421,7 @@ get_assay <- function(x, i, withDimnames = TRUE, ...) {
   assay(se(x), i = i, withDimnames = withDimnames, ...)
 }
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get the first assay of the PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -416,10 +432,12 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get assay from a PlySummarizedExperiment object
 #' @export
 setMethod("assay", c("PlySummarizedExperiment", "numeric"), get_assay)
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get assay from a PlySummarizedExperiment object
 #' @export
 setMethod("assay", c("PlySummarizedExperiment", "character"), get_assay)
@@ -428,6 +446,7 @@ set_assay <- function(x, i, withDimnames = TRUE, ..., value) {
   plyxp(x, `assay<-`, i = i, withDimnames = withDimnames, ..., value = value)
 }
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set assay in a PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -438,14 +457,17 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set assay in a PlySummarizedExperiment object
 #' @export
 setMethod("assay<-", c("PlySummarizedExperiment", "numeric"), set_assay)
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set assay in a PlySummarizedExperiment object
 #' @export
 setMethod("assay<-", c("PlySummarizedExperiment", "character"), set_assay)
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get rowData in a PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -456,6 +478,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set rowData in a PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -466,6 +489,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get colData in a PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -476,6 +500,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set colData in a PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -486,6 +511,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -496,6 +522,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -506,6 +533,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -517,6 +545,7 @@ setMethod(
 )
 
 #' @include reexports-biocgenerics.R
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -528,6 +557,7 @@ setMethod(
 )
 
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -538,14 +568,17 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod("nrow", "PlySummarizedExperiment", function(x) length(se(x)))
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod("ncol", "PlySummarizedExperiment", function(x) nrow(colData(se(x))))
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -556,6 +589,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -566,6 +600,7 @@ setMethod(
   }
 )
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(
@@ -577,6 +612,7 @@ setMethod(
 )
 
 
+#' @usage NULL
 #' @rdname PlySummarizedExperiment-methods
 #' @export
 setMethod(

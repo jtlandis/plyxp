@@ -28,5 +28,10 @@ Authors:
   \item Michael Love \email{michaelisaiahlove@gmail.com} (\href{https://orcid.org/0000-0001-8401-0545}{ORCID})
 }
 
+Other contributors:
+\itemize{
+  \item NIH NHGRI (grant: R01HG009937) [funder]
+}
+
 }
 \keyword{internal}
