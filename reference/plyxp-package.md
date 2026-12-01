@@ -33,3 +33,7 @@ Authors:
 
 - Michael Love <michaelisaiahlove@gmail.com>
   ([ORCID](https://orcid.org/0000-0001-8401-0545))
+
+Other contributors:
+
+- NIH NHGRI (grant: R01HG009937) \[funder\]

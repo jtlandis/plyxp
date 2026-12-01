@@ -3,96 +3,41 @@
 Methods from SummarizedExperiment package re-implemented for
 PlySummarizedExperiment.
 
+The following `SummarizedExperiment` accessors have methods for
+`PlySummarizedExperiment` objects and behave the same as they do for a
+`SummarizedExperiment`:
+[`assays()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html),
+`assays<-`,
+[`assay()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html),
+`assay<-`,
+[`rowData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html),
+`rowData<-`,
+[`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html),
+`colData<-`,
+[`metadata()`](https://rdrr.io/pkg/S4Vectors/man/Annotated-class.html),
+`metadata<-`,
+[`rownames()`](https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html),
+[`colnames()`](https://rdrr.io/pkg/BiocGenerics/man/row_colnames.html),
+[`nrow()`](https://rdrr.io/r/base/nrow.html),
+[`ncol()`](https://rdrr.io/r/base/nrow.html),
+[`dimnames()`](https://rdrr.io/r/base/dimnames.html), `dimnames<-` and
+[`names()`](https://rdrr.io/r/base/names.html).
+
 ## Usage
 
 ``` r
 se(x)
 
-# S4 method for class 'PlySummarizedExperiment'
-se(x)
-
 se(x) <- value
-
-# S4 method for class 'PlySummarizedExperiment'
-se(x) <- value
-
-# S4 method for class 'SummarizedExperiment'
-se(x)
-
-# S4 method for class 'SummarizedExperiment'
-se(x) <- value
-
-# S4 method for class 'PlySummarizedExperiment'
-assays(x, withDimnames = TRUE, ...)
-
-# S4 method for class 'PlySummarizedExperiment,list'
-assays(x, withDimnames = TRUE, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment,SimpleList'
-assays(x, withDimnames = TRUE, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment,missing'
-assay(x, i, withDimnames = TRUE, ...)
 
 # S4 method for class 'PlySummarizedExperiment,numeric'
 assay(x, i, withDimnames = TRUE, ...)
-
-# S4 method for class 'PlySummarizedExperiment,character'
-assay(x, i, withDimnames = TRUE, ...)
-
-# S4 method for class 'PlySummarizedExperiment,missing'
-assay(x, i, withDimnames = TRUE, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment,numeric'
-assay(x, i, withDimnames = TRUE, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment,character'
-assay(x, i, withDimnames = TRUE, ...) <- value
 
 # S4 method for class 'PlySummarizedExperiment'
 rowData(x, use.names = TRUE, ...)
 
 # S4 method for class 'PlySummarizedExperiment'
-rowData(x, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment'
 colData(x, ...)
-
-# S4 method for class 'PlySummarizedExperiment,DataFrame'
-colData(x, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment,NULL'
-colData(x, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment'
-metadata(x, ...)
-
-# S4 method for class 'PlySummarizedExperiment'
-metadata(x, ...) <- value
-
-# S4 method for class 'PlySummarizedExperiment'
-rownames(x)
-
-# S4 method for class 'PlySummarizedExperiment'
-colnames(x)
-
-# S4 method for class 'PlySummarizedExperiment'
-nrow(x)
-
-# S4 method for class 'PlySummarizedExperiment'
-ncol(x)
-
-# S4 method for class 'PlySummarizedExperiment'
-dimnames(x)
-
-# S4 method for class 'PlySummarizedExperiment,list'
-dimnames(x) <- value
-
-# S4 method for class 'PlySummarizedExperiment,NULL'
-dimnames(x) <- value
-
-# S4 method for class 'PlySummarizedExperiment'
-names(x)
 ```
 
 ## Arguments
@@ -107,19 +52,19 @@ names(x)
 
 - withDimnames:
 
-  logical
+  logical, passed to the `SummarizedExperiment` method.
 
 - ...:
 
-  additional arguments
+  additional arguments, passed to the `SummarizedExperiment` method.
 
 - i:
 
-  character or numeric index
+  character or numeric index of an assay.
 
 - use.names:
 
-  logical
+  logical, passed to the `SummarizedExperiment` method
 
 ## Value
 

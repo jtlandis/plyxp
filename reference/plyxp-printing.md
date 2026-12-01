@@ -41,9 +41,9 @@ use_show_default()
 
 ## Value
 
-`plyxp_pillar_format` -\> formatted version of your S4 vector
-`vec_phantom` -\> integer vector with arbitrary object in `phatomData`
-attribute.
+`plyxp_pillar_format` returns a formatted version of your S4 vector.
+`vec_phantom` returns an integer vector with arbitrary object in the
+"phatomData" attribute.
 
 ## tidy printing
 
@@ -51,8 +51,8 @@ By default, `plyxp` will not affect the show method for
 `SummarizedExperiment` objects. The `PlySummarizedExperiment` object
 will always use the tibble abstraction method. If you want to use tibble
 abstraction, you may use `use_show_tidy()` to enable or
-`use_show_default()` \#' to disable this feature. These functions are
-called for their side effects, \#' modifying the global option
+`use_show_default()` to disable this feature. These functions are called
+for their side effects, modifying the global option
 "show_SummarizedExperiment_as_tibble_abstraction".
 
 To show an object as the tibble abstraction regardless of the set

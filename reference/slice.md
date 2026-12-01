@@ -30,6 +30,10 @@ slice(.data, ..., .preserve = FALSE)
   recomputed based on the resulting data. When TRUE, group combinations
   are retained, despite any groups being empty.
 
+## Value
+
+New PlySummarizedExperiment with subsetted rows or columns
+
 ## Examples
 
 ``` r

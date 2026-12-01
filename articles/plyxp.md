@@ -881,7 +881,7 @@ Thanks for your interest in `plyxp`!
     ##  utf8                   1.2.6   2025-06-08 [2] RSPM (R 4.6.0)
     ##  vctrs                  0.7.3   2026-04-11 [2] RSPM (R 4.6.0)
     ##  withr                  3.0.3   2026-06-19 [2] RSPM (R 4.6.0)
-    ##  xfun                   0.62    2026-10-16 [2] RSPM (R 4.6.0)
+    ##  xfun                   0.63    2026-11-30 [2] RSPM (R 4.6.0)
     ##  XVector                0.54.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
     ##  yaml                   2.3.12  2025-12-10 [2] RSPM (R 4.6.0)
     ## 

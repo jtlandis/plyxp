@@ -96,8 +96,9 @@ This function is not used outside of printing for <code>plyxp</code></p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p><code>plyxp_pillar_format</code> -&gt; formatted version of your S4 vector
-<code>vec_phantom</code> -&gt; integer vector with arbitrary object in <code>phatomData</code> attribute.</p>
+    <p><code>plyxp_pillar_format</code> returns a formatted version of your S4 vector.
+<code>vec_phantom</code> returns an integer vector with arbitrary object in
+the "phatomData" attribute.</p>
     </div>
     <div class="section level2">
     <h2 id="tidy-printing">tidy printing<a class="anchor" aria-label="anchor" href="#tidy-printing"></a></h2>
@@ -107,7 +108,9 @@ This function is not used outside of printing for <code>plyxp</code></p>
 <p>By default, <code>plyxp</code> will not affect the show method for
 <code>SummarizedExperiment</code> objects. The <code>PlySummarizedExperiment</code> object will
 always use the tibble abstraction method. If you want to use tibble
-abstraction, you may use <code>use_show_tidy()</code> to enable or <code>use_show_default()</code> #' to disable this feature. These functions are called for their side effects, #' modifying the global option
+abstraction, you may use <code>use_show_tidy()</code> to enable or
+<code>use_show_default()</code> to disable this feature. These functions are called
+for their side effects, modifying the global option
 "show_SummarizedExperiment_as_tibble_abstraction".</p>
 <p>To show an object as the tibble abstraction regardless of the set option,
 use the S3 generic <code>show_tidy(...)</code>.</p>
