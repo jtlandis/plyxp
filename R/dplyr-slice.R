@@ -8,6 +8,8 @@
 #' @param .preserve Logical value. When FALSE, the default, group combinations
 #' are recomputed based on the resulting data. When TRUE, group combinations
 #' are retained, despite any groups being empty.
+#' @returns
+#' New PlySummarizedExperiment with subsetted rows or columns
 #' @examples
 #' gse <- group_by(se_simple, rows(direction), cols(condition))
 #' sgse <- slice(gse, rows(which(direction == "-")))

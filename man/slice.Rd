@@ -17,6 +17,9 @@ Note that only the \code{rows()} and \code{cols()} contexts are available here.}
 are recomputed based on the resulting data. When TRUE, group combinations
 are retained, despite any groups being empty.}
 }
+\value{
+New PlySummarizedExperiment with subsetted rows or columns
+}
 \description{
 \code{slice()} selects rows and/or columns by position.
 }
