@@ -29,6 +29,13 @@ reference:
       - slice_head
       - slice_tail
       - slice_sample
+  - title: "Grouping Helpers"
+    desc: >
+      Inspect or split grouped PlySummarizedExperiment objects
+    contents:
+      - group_data
+      - group_vars
+      - group_split
   - title: "Working with plyxp"
     desc: >
       Create or work with PlySummarizedExperiment objects
@@ -38,15 +45,24 @@ reference:
       - plyxp_on
       - se
       - se<-
+      - as.data.frame
+  - title: "Printing"
+    desc: >
+      Control how PlySummarizedExperiment objects and S4 columns are printed
+    contents:
+      - vec_phantom
+  - title: "Data"
+    contents:
+      - se_simple
   - title: "Contextual Functions"
     desc: >
       Syntax used to evaluate an expression in a different context of the mask
     contents:
       - rows
       - cols
-      - assays_ctx
-      - rows_ctx
-      - cols_ctx
+      - assay_ctx
+      - row_ctx
+      - col_ctx
   - title: "Contextual Pronouns"
     desc: >
       Pronouns available within dplyr verbs when using a PlySummarizedExperiment. These are exported for R CMD CHECK.
@@ -72,6 +88,7 @@ reference:
       - vec_group_loc
       - vec_ptype2
       - vec_ptype_common
+      - vectors
 
 navbar:
   type: default
@@ -86,4 +103,5 @@ navbar:
     href: news/index.html
   right:
   - icon: fa-github fa-lg
+    aria-label: GitHub
     href: https://github.com/jtlandis/plyxp
