@@ -37,6 +37,12 @@
 se(x)
 
 se(x) <- value
+
+\S4method{assays}{PlySummarizedExperiment,SimpleList}(x, withDimnames = TRUE, ...) <- value
+
+\S4method{rowData}{PlySummarizedExperiment}(x, use.names = TRUE, ...)
+
+\S4method{colData}{PlySummarizedExperiment}(x, ...)
 }
 \arguments{
 \item{x}{PlySummarizedExperiment object}
