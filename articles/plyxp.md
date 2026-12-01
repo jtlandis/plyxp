@@ -30,30 +30,24 @@ It supports the following operations:
 
 ### Typical use case
 
-``` r
+\
+[`library`](https://rdrr.io/r/base/library.html)`(``airway``)`\
+[`data`](https://rdrr.io/r/utils/data.html)`(``airway``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`dplyr`](https://dplyr.tidyverse.org)`)`
 
-library(airway)
-data(airway)
-library(dplyr)
-```
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`plyxp`](https://github.com/jtlandis/plyxp)`)`\
+`` # to use plyxp, call `new_plyxp()` on your SummarizedExperiment object ``\
+`xp`` ``<-`` `[`new_plyxp`](https://jtlandis.github.io/plyxp/reference/new_plyxp.md)`(``airway``)`
 
-``` r
-
-library(plyxp)
-# to use plyxp, call `new_plyxp()` on your SummarizedExperiment object
-xp <- new_plyxp(airway)
-```
-
-``` r
-
-# add data (mutate) to any of the three tables,
-# assay, colData, rowData,
-# ...using contextual helpers cols() and rows()
-xp |>
-  mutate(log_counts = log1p(counts),
-         cols(treated = dex == "trt"),
-         rows(new_id = paste0("gene-", gene_name)))
-```
+\
+`# add data (mutate) to any of the three tables,`\
+`# assay, colData, rowData,`\
+`# ...using contextual helpers cols() and rows()`\
+`xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``log_counts ``=`` `[`log1p`](https://rdrr.io/r/base/Log.html)`(``counts``)``,`\
+`         `[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``treated ``=`` ``dex`` ``==`` ``"trt"``)``,`\
+`         `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``new_id ``=`` `[`paste0`](https://rdrr.io/r/base/paste.html)`(``"gene-"``, ``gene_name``)``)``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 63,677 × 8
     ##     .features      .samples | counts log_counts | gene_id gene_name gene_biotype
@@ -76,17 +70,15 @@ xp |>
 The operations can span contexts, and only the necessary data will be
 extracted from each context for computation:
 
-``` r
-
-# suppose a variable, `sizeFactor`, in the colData
-xp$sizeFactor <- runif(8, .9, 1.1)
-
-# we wish to scale the counts in the matrix using the size factor,
-# then compute row means over the scaled counts matrix:
-xp |>
-  mutate(scaled_counts = counts / .cols$sizeFactor, #
-         rows(ave_scl_cts = rowMeans(.assays_asis$scaled_counts)))
-```
+\
+`` # suppose a variable, `sizeFactor`, in the colData ``\
+`xp``$``sizeFactor`` ``<-`` `[`runif`](https://rdrr.io/r/stats/Uniform.html)`(``8``, ``.9``, ``1.1``)`\
+\
+`# we wish to scale the counts in the matrix using the size factor,`\
+`# then compute row means over the scaled counts matrix:`\
+`xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``scaled_counts ``=`` ``counts`` ``/`` ``.cols``$``sizeFactor``, ``#`\
+`         `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``ave_scl_cts ``=`` `[`rowMeans`](https://rdrr.io/r/base/colSums.html)`(``.assays_asis``$``scaled_counts``)``)``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 63,677 × 8
     ##     .features   .samples | counts scaled_counts | gene_id gene_name gene_biotype
@@ -111,14 +103,12 @@ size and orientation to the other assay data.
 
 Alternatively we could have used *purrr* to compute row means:
 
-``` r
-
-xp |>
-  mutate(scaled_counts = counts / .cols$sizeFactor,
-         # You may expect a list when accessing other contexts
-         # from either the rows() or cols() contexts.
-         rows(ave_scl_cts = purrr::map_dbl(.assays$scaled_counts, mean)))
-```
+\
+`xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``scaled_counts ``=`` ``counts`` ``/`` ``.cols``$``sizeFactor``,`\
+`         ``# You may expect a list when accessing other contexts`\
+`         ``# from either the rows() or cols() contexts.`\
+`         `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``ave_scl_cts ``=`` ``purrr``::`[`map_dbl`](https://purrr.tidyverse.org/reference/map.html)`(``.assays``$``scaled_counts``, ``mean``)``)``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 63,677 × 8
     ##     .features   .samples | counts scaled_counts | gene_id gene_name gene_biotype
@@ -142,18 +132,16 @@ See below for details on how objects are made available across contexts.
 
 `plyxp` also enables common grouping and summarization routines:
 
-``` r
-
-summary <- xp |>
-  group_by(rows(gene_biotype)) |>
-  summarize(col_sums = colSums(counts),
-            # may rename rows with .features
-            rows(.features = unique(gene_biotype)))
-# summarize returns a SummarizedExperiment here,
-# retaining rowData and colData
-
-summary |> rowData()
-```
+\
+`summary`` ``<-`` ``xp`` ``|>`\
+`  `[`group_by`](https://jtlandis.github.io/plyxp/reference/group_by.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``gene_biotype``)``)`` ``|>`\
+`  `[`summarize`](https://jtlandis.github.io/plyxp/reference/summarize.md)`(``col_sums ``=`` `[`colSums`](https://rdrr.io/r/base/colSums.html)`(``counts``)``,`\
+`            ``# may rename rows with .features`\
+`            `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``.features ``=`` `[`unique`](https://rdrr.io/pkg/BiocGenerics/man/unique.html)`(``gene_biotype``)``)``)`\
+`# summarize returns a SummarizedExperiment here,`\
+`# retaining rowData and colData`\
+\
+`summary`` ``|>`` `[`rowData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 30 rows and 1 column
     ##                                    gene_biotype
@@ -170,14 +158,12 @@ summary |> rowData()
     ## 3prime_overlapping_ncrna 3prime_overlapping_n..
     ## processed_pseudogene       processed_pseudogene
 
-``` r
-
-# visualizing the output as a tibble:
-library(tibble)
-summary |>
-  pull(col_sums) |>
-  as_tibble(rownames = "type")
-```
+\
+`# visualizing the output as a tibble:`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`tibble`](https://tibble.tidyverse.org/)`)`\
+`summary`` ``|>`\
+`  `[`pull`](https://jtlandis.github.io/plyxp/reference/pull.md)`(``col_sums``)`` ``|>`\
+`  `[`as_tibble`](https://tibble.tidyverse.org/reference/as_tibble.html)`(``rownames ``=`` ``"type"``)`
 
     ## Warning: The `x` argument of `as_tibble.matrix()` must have unique column names if
     ## `.name_repair` is omitted as of tibble 2.0.0.
@@ -203,10 +189,8 @@ summary |>
 
 To extract the *SummarizedExperiment* (if needed):
 
-``` r
-
-se(xp)
-```
+\
+[`se`](https://jtlandis.github.io/plyxp/reference/PlySummarizedExperiment-methods.md)`(``xp``)`
 
     ## class: RangedSummarizedExperiment 
     ## dim: 63677 8 
@@ -281,7 +265,7 @@ evaluating context. Users should expect that the underlying data
 returned from `.rows` or `.cols` pronouns in the ***assays context*** is
 a vector, replicated to match size of the assay context.
 
-  
+\
 
 Alternatively, using a pronoun in either the
 [`rows()`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)
@@ -337,12 +321,10 @@ or `nrows(colData())` respectively.
 We can compare two ways of dividing out a vector from `colData` along
 the columns of `assay` data:
 
-``` r
-
-# here the `.cols$` pronoun reshapes the data to fit the `assays` context
-xp |>
-  mutate(scaled_counts = counts / .cols$sizeFactor)
-```
+\
+`` # here the `.cols$` pronoun reshapes the data to fit the `assays` context ``\
+`xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``scaled_counts ``=`` ``counts`` ``/`` ``.cols``$``sizeFactor``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 63,677 × 8
     ##     .features .samples | counts scaled_counts | gene_id gene_name gene_biotype |
@@ -362,14 +344,12 @@ xp |>
     ## # ℹ 5 more variables: SampleName <fct>, cell <fct>, dex <fct>, albut <fct>,
     ## #   sizeFactor <dbl>
 
-``` r
-
-# this is equivalent to the following, where we have to transpose
-# the `counts` assay data twice to enable the correct recycling
-# of the size factor vector
-xp |>
-  mutate(scaled_counts = t(t(counts) / .cols_asis$sizeFactor))
-```
+\
+`# this is equivalent to the following, where we have to transpose`\
+`` # the `counts` assay data twice to enable the correct recycling ``\
+`# of the size factor vector`\
+`xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``scaled_counts ``=`` `[`t`](https://rdrr.io/pkg/BiocGenerics/man/t.html)`(`[`t`](https://rdrr.io/pkg/BiocGenerics/man/t.html)`(``counts``)`` ``/`` ``.cols_asis``$``sizeFactor``)``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 63,677 × 8
     ##     .features .samples | counts scaled_counts | gene_id gene_name gene_biotype |
@@ -445,18 +425,16 @@ and
 [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
 totaling in 4 groups across the assays.
 
-``` r
-
-group_by(se_simple, rows(direction), cols(condition)) |>
-  mutate(rows(data_from_cols = .cols$condition))
-```
+\
+[`group_by`](https://jtlandis.github.io/plyxp/reference/group_by.md)`(``se_simple``, `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``direction``)``, `[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``condition``)``)`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``data_from_cols ``=`` ``.cols``$``condition``)``)`
 
 The above syntax implies we wish to move data from the
 [`colData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
 into the
 [`rowData()`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html).
 From a previously established conventions, we would expect the output to
-be an alias for `vctrs::vec_rep(list(condition), times = n())`.  
+be an alias for `vctrs::vec_rep(list(condition), times = n())`.\
 Additionally the
 [`rows()`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)
 sentinal will expect that the output of `.cols$condition` will need to
@@ -516,11 +494,9 @@ cells of an assay would break the structure of the object.
 [`slice()`](https://jtlandis.github.io/plyxp/reference/slice.md) takes
 integer positions:
 
-``` r
-
-xp |>
-  slice(rows(1:5), cols(c(1, 3)))
-```
+\
+`xp`` ``|>`\
+`  `[`slice`](https://jtlandis.github.io/plyxp/reference/slice.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``1``:``5``)``, `[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(`[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``3``)``)``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 5 × 2
     ##    .features     .samples | counts | gene_id gene_name gene_biotype | SampleName
@@ -544,11 +520,9 @@ and
 the contexts must be **empty**, and only indicate which dimension(s) to
 slice:
 
-``` r
-
-xp |>
-  slice_head(rows(), cols(), n = 3)
-```
+\
+`xp`` ``|>`\
+`  `[`slice_head`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``)``, `[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``)``, n ``=`` ``3``)`
 
     ## # A RangedSummarizedExperiment-tibble Abstraction: 3 × 3
     ##   .features      .samples | counts | gene_id gene_name gene_biotype | SampleName
@@ -564,12 +538,10 @@ xp |>
     ## 9 ENSG000000004… SRR1039… |    621 | ENSG00… DPM1      protein_cod… | GSM1275866
     ## # ℹ 4 more variables: cell <fct>, dex <fct>, albut <fct>, sizeFactor <dbl>
 
-``` r
-
-xp |>
-  slice_tail(cols(), n = 2) |>
-  colData()
-```
+\
+`xp`` ``|>`\
+`  `[`slice_tail`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(`[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``)``, n ``=`` ``2``)`` ``|>`\
+`  `[`colData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 2 rows and 5 columns
     ##            SampleName     cell      dex    albut sizeFactor
@@ -583,15 +555,13 @@ and
 order by a variable within a context. Here we compute the average count
 per gene, and keep the five most highly expressed genes:
 
-``` r
-
-xp_ave <- xp |>
-  mutate(rows(ave_count = rowMeans(.assays_asis$counts)))
-
-xp_ave |>
-  slice_max(rows(ave_count), n = 5) |>
-  rowData()
-```
+\
+`xp_ave`` ``<-`` ``xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``ave_count ``=`` `[`rowMeans`](https://rdrr.io/r/base/colSums.html)`(``.assays_asis``$``counts``)``)``)`\
+\
+`xp_ave`` ``|>`\
+`  `[`slice_max`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``ave_count``)``, n ``=`` ``5``)`` ``|>`\
+`  `[`rowData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 5 rows and 4 columns
     ##                         gene_id   gene_name   gene_biotype ave_count
@@ -606,14 +576,12 @@ Slicing respects groupings within each context, so we can find the top
 genes per biotype, or the sample with the smallest library size per
 treatment:
 
-``` r
-
-xp_ave |>
-  filter(rows(gene_biotype %in% c("protein_coding", "lincRNA"))) |>
-  group_by(rows(gene_biotype)) |>
-  slice_max(rows(ave_count), n = 3) |>
-  rowData()
-```
+\
+`xp_ave`` ``|>`\
+`  `[`filter`](https://jtlandis.github.io/plyxp/reference/filter.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``gene_biotype`` `[`%in%`](https://rdrr.io/pkg/BiocGenerics/man/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"protein_coding"``, ``"lincRNA"``)``)``)`` ``|>`\
+`  `[`group_by`](https://jtlandis.github.io/plyxp/reference/group_by.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``gene_biotype``)``)`` ``|>`\
+`  `[`slice_max`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(`[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``ave_count``)``, n ``=`` ``3``)`` ``|>`\
+`  `[`rowData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 6 rows and 4 columns
     ##                   gene_biotype         gene_id     gene_name ave_count
@@ -625,14 +593,12 @@ xp_ave |>
     ## ENSG00000245532        lincRNA ENSG00000245532         NEAT1  25066.50
     ## ENSG00000214548        lincRNA ENSG00000214548          MEG3   9949.38
 
-``` r
-
-xp |>
-  mutate(cols(lib_size = colSums(.assays_asis$counts))) |>
-  group_by(cols(dex)) |>
-  slice_min(cols(lib_size), n = 1) |>
-  colData()
-```
+\
+`xp`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(`[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``lib_size ``=`` `[`colSums`](https://rdrr.io/r/base/colSums.html)`(``.assays_asis``$``counts``)``)``)`` ``|>`\
+`  `[`group_by`](https://jtlandis.github.io/plyxp/reference/group_by.md)`(`[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``dex``)``)`` ``|>`\
+`  `[`slice_min`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(`[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``lib_size``)``, n ``=`` ``1``)`` ``|>`\
+`  `[`colData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 2 rows and 6 columns
     ##                 dex SampleName     cell    albut sizeFactor  lib_size
@@ -646,14 +612,12 @@ uniform sample, while a non-empty context (or the `weight_by` argument)
 supplies sampling weights. Here we take two samples per treatment group,
 and separately, a sample of genes weighted by their average count:
 
-``` r
-
-set.seed(1)
-xp |>
-  group_by(cols(dex)) |>
-  slice_sample(cols(), n = 2) |>
-  colData()
-```
+\
+[`set.seed`](https://rdrr.io/r/base/Random.html)`(``1``)`\
+`xp`` ``|>`\
+`  `[`group_by`](https://jtlandis.github.io/plyxp/reference/group_by.md)`(`[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``dex``)``)`` ``|>`\
+`  `[`slice_sample`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(`[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``)``, n ``=`` ``2``)`` ``|>`\
+`  `[`colData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 4 rows and 5 columns
     ##                 dex SampleName     cell    albut sizeFactor
@@ -663,12 +627,10 @@ xp |>
     ## SRR1039509    trt   GSM1275863  N61311     untrt   1.066867
     ## SRR1039513    trt   GSM1275867  N052611    untrt   0.931442
 
-``` r
-
-xp_ave |>
-  slice_sample(weight_by = rows(ave_count), n = 5) |>
-  rowData()
-```
+\
+`xp_ave`` ``|>`\
+`  `[`slice_sample`](https://jtlandis.github.io/plyxp/reference/slice_extras.md)`(``weight_by ``=`` `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``ave_count``)``, n ``=`` ``5``)`` ``|>`\
+`  `[`rowData`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)`(``)`
 
     ## DataFrame with 5 rows and 4 columns
     ##                         gene_id   gene_name   gene_biotype  ave_count
@@ -692,10 +654,8 @@ Motivated by the `show`/`print` function in *tidySummarizedExperiment*,
 we visualize the data as if it was tabular. `plyxp` offers the option to
 opt-in on this behavior by setting the associated global option:
 
-``` r
-
-options("show_SummarizedExperiment_as_tibble_abstraction" = TRUE)
-```
+\
+[`options`](https://rdrr.io/r/base/options.html)`(``"show_SummarizedExperiment_as_tibble_abstraction"`` ``=`` ``TRUE``)`
 
 Alternatively, you may use helper functions
 [`use_show_tidy()`](https://jtlandis.github.io/plyxp/reference/plyxp-printing.md)
@@ -748,10 +708,8 @@ context or `.samples` in the
 context does not create a new column, but changes the rownames or
 colnames of the resulting object.
 
-``` r
-
-se_simple
-```
+\
+`se_simple`
 
     ## # A SummarizedExperiment-tibble Abstraction: 5 × 4
     ##     .features .samples | counts logcounts | gene  length direction | sample
@@ -770,25 +728,23 @@ se_simple
     ## # ℹ n = 20
     ## # ℹ 1 more variable: condition <chr>
 
-``` r
-
-# moving data to rownames and colnames
-se_simple |>
-  mutate(
-    orig_names = sprintf(
-      "%s-%s",
-      # .features is installed in the rows() context
-      .rows$.features,
-      # .samples is installed in the cols() context
-      .cols$.samples),
-    rows(.features = gene,
-         # deleting rowData column
-         gene = NULL),
-    cols(.samples = sample,
-         # deleting colData column
-         sample = NULL)
-  )
-```
+\
+`# moving data to rownames and colnames`\
+`se_simple`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(`\
+`    orig_names ``=`` `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(`\
+`      ``"%s-%s"``,`\
+`      ``# .features is installed in the rows() context`\
+`      ``.rows``$``.features``,`\
+`      ``# .samples is installed in the cols() context`\
+`      ``.cols``$``.samples``)``,`\
+`    `[`rows`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``.features ``=`` ``gene``,`\
+`         ``# deleting rowData column`\
+`         gene ``=`` ``NULL``)``,`\
+`    `[`cols`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)`(``.samples ``=`` ``sample``,`\
+`         ``# deleting colData column`\
+`         sample ``=`` ``NULL``)`\
+`  ``)`
 
     ## # A SummarizedExperiment-tibble Abstraction: 5 × 4
     ##     .features .samples | counts logcounts orig_names  | length direction |
@@ -813,23 +769,19 @@ There is some overhead in creating the evaluation mask per dplyr verb.
 It is recommended to try to reduce the number of `dplyr` verb calls and
 instead increase the content of each verb. For example instead of doing:
 
-``` r
-
-.data |>
-  mutate(foo = bar) |>
-  mutate(baz = foo^2)
-```
+\
+`.data`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``foo ``=`` ``bar``)`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(``baz ``=`` ``foo``^``2``)`
 
 do the following:
 
-``` r
-
-.data |>
-  mutate(
-    foo = bar,
-    baz = foo^2
-  )
-```
+\
+`.data`` ``|>`\
+`  `[`mutate`](https://jtlandis.github.io/plyxp/reference/mutate.md)`(`\
+`    foo ``=`` ``bar``,`\
+`    baz ``=`` ``foo``^``2`\
+`  ``)`
 
 ## Community and support
 
@@ -849,91 +801,89 @@ Thanks for your interest in `plyxp`!
 
 ## Session info
 
-``` r
-
-devtools::session_info()
-```
+\
+`devtools``::`[`session_info`](https://sessioninfo.r-lib.org/reference/session_info.html)`(``)`
 
     ## ─ Session info ───────────────────────────────────────────────────────────────
     ##  setting  value
-    ##  version  R version 4.5.2 (2025-10-31)
-    ##  os       Ubuntu 24.04.3 LTS
+    ##  version  R version 4.6.2 (2026-10-29)
+    ##  os       Ubuntu 26.04.1 LTS
     ##  system   x86_64, linux-gnu
     ##  ui       X11
     ##  language en
     ##  collate  en_US.UTF-8
     ##  ctype    en_US.UTF-8
     ##  tz       UTC
-    ##  date     2026-11-05
-    ##  pandoc   3.8.2.1 @ /usr/bin/ (via rmarkdown)
-    ##  quarto   1.7.32 @ /usr/local/bin/quarto
+    ##  date     2026-12-01
+    ##  pandoc   3.14 @ /usr/bin/ (via rmarkdown)
+    ##  quarto   1.10.19 @ /usr/local/bin/quarto
     ## 
     ## ─ Packages ───────────────────────────────────────────────────────────────────
     ##  package              * version date (UTC) lib source
-    ##  abind                  1.4-8   2024-09-12 [1] RSPM (R 4.5.0)
-    ##  airway               * 1.30.0  2025-10-30 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  Biobase              * 2.70.0  2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  BiocGenerics         * 0.56.0  2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  bslib                  0.12.0  2026-08-04 [2] RSPM (R 4.5.0)
-    ##  cachem                 1.1.0   2024-05-16 [2] RSPM (R 4.5.0)
-    ##  cli                    3.6.6   2026-04-09 [2] RSPM (R 4.5.0)
-    ##  DelayedArray           0.36.1  2026-03-31 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  desc                   1.4.3   2023-12-10 [2] RSPM (R 4.5.0)
-    ##  devtools               2.5.2   2026-04-30 [2] RSPM (R 4.5.0)
-    ##  digest                 0.6.39  2025-11-19 [2] RSPM (R 4.5.0)
-    ##  dplyr                * 1.2.1   2026-04-03 [1] RSPM (R 4.5.0)
-    ##  ellipsis               0.3.3   2026-04-04 [2] RSPM (R 4.5.0)
-    ##  evaluate               1.0.5   2025-08-27 [2] RSPM (R 4.5.0)
-    ##  fastmap                1.2.0   2024-05-15 [2] RSPM (R 4.5.0)
-    ##  fs                     2.1.0   2026-04-18 [2] RSPM (R 4.5.0)
-    ##  generics             * 0.1.4   2025-05-09 [1] RSPM (R 4.5.0)
-    ##  GenomicRanges        * 1.62.1  2025-12-08 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  glue                   1.8.1   2026-04-17 [2] RSPM (R 4.5.0)
-    ##  htmltools              0.5.9   2025-12-04 [2] RSPM (R 4.5.0)
-    ##  htmlwidgets            1.6.4   2023-12-06 [2] RSPM (R 4.5.0)
-    ##  IRanges              * 2.44.0  2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  jquerylib              0.1.4   2021-04-26 [2] RSPM (R 4.5.0)
-    ##  jsonlite               2.0.0   2025-03-27 [2] RSPM (R 4.5.0)
-    ##  knitr                  1.52    2026-09-06 [2] RSPM (R 4.5.0)
-    ##  lattice                0.23-1  2026-08-12 [3] RSPM (R 4.5.0)
-    ##  lifecycle              1.0.5   2026-01-08 [2] RSPM (R 4.5.0)
-    ##  magrittr               2.0.5   2026-04-04 [2] RSPM (R 4.5.0)
-    ##  Matrix                 1.7-6   2026-07-25 [3] RSPM (R 4.5.0)
-    ##  MatrixGenerics       * 1.22.0  2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  matrixStats          * 1.5.0   2025-01-07 [1] RSPM (R 4.5.0)
-    ##  memoise                2.0.1   2021-11-26 [2] RSPM (R 4.5.0)
-    ##  otel                   0.2.0   2025-08-29 [2] RSPM (R 4.5.0)
-    ##  pillar                 1.11.1  2025-09-17 [2] RSPM (R 4.5.0)
-    ##  pkgbuild               1.4.8   2025-05-26 [2] RSPM (R 4.5.0)
-    ##  pkgconfig              2.0.3   2019-09-22 [2] RSPM (R 4.5.0)
-    ##  pkgdown                2.2.1   2026-07-07 [2] RSPM (R 4.5.0)
-    ##  pkgload                1.5.3   2026-06-15 [2] RSPM (R 4.5.0)
-    ##  plyxp                * 1.7.8   2026-11-05 [1] Bioconductor
-    ##  purrr                  1.2.2   2026-04-10 [2] RSPM (R 4.5.0)
-    ##  R6                     2.6.1   2025-02-15 [2] RSPM (R 4.5.0)
-    ##  ragg                   1.5.2   2026-03-23 [2] RSPM (R 4.5.0)
-    ##  rlang                  1.3.0   2026-07-05 [2] RSPM (R 4.5.0)
-    ##  rmarkdown              2.32    2026-09-01 [2] RSPM (R 4.5.0)
-    ##  S4Arrays               1.10.1  2025-12-01 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  S4Vectors            * 0.48.1  2026-04-05 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  S7                     0.2.2   2026-04-22 [1] RSPM (R 4.5.0)
-    ##  sass                   0.4.10  2025-04-11 [2] RSPM (R 4.5.0)
-    ##  Seqinfo              * 1.0.0   2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  sessioninfo            1.2.4   2026-06-04 [2] RSPM (R 4.5.0)
-    ##  SparseArray            1.10.10 2026-03-30 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  SummarizedExperiment * 1.40.0  2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  systemfonts            1.3.2   2026-03-05 [2] RSPM (R 4.5.0)
-    ##  textshaping            1.0.5   2026-03-06 [2] RSPM (R 4.5.0)
-    ##  tibble               * 3.3.1   2026-01-11 [2] RSPM (R 4.5.0)
-    ##  tidyr                  1.3.2   2025-12-19 [1] RSPM (R 4.5.0)
-    ##  tidyselect             1.2.1   2024-03-11 [1] RSPM (R 4.5.0)
-    ##  usethis                3.2.2   2026-09-10 [2] RSPM (R 4.5.0)
-    ##  utf8                   1.2.6   2025-06-08 [2] RSPM (R 4.5.0)
-    ##  vctrs                  0.7.3   2026-04-11 [2] RSPM (R 4.5.0)
-    ##  withr                  3.0.3   2026-06-19 [2] RSPM (R 4.5.0)
-    ##  xfun                   0.62    2026-10-16 [2] RSPM (R 4.5.0)
-    ##  XVector                0.50.0  2025-10-29 [1] Bioconductor 3.22 (R 4.5.2)
-    ##  yaml                   2.3.12  2025-12-10 [2] RSPM (R 4.5.0)
+    ##  abind                  1.4-8   2024-09-12 [1] RSPM (R 4.6.0)
+    ##  airway               * 1.34.0  2026-11-25 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  Biobase              * 2.74.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  BiocGenerics         * 0.60.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  bslib                  0.12.0  2026-08-04 [2] RSPM (R 4.6.0)
+    ##  cachem                 1.1.0   2024-05-16 [2] RSPM (R 4.6.0)
+    ##  cli                    3.6.6   2026-04-09 [2] RSPM (R 4.6.0)
+    ##  DelayedArray           0.40.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  desc                   1.4.3   2023-12-10 [2] RSPM (R 4.6.0)
+    ##  devtools               2.5.2   2026-04-30 [2] RSPM (R 4.6.0)
+    ##  digest                 0.6.39  2025-11-19 [2] RSPM (R 4.6.0)
+    ##  dplyr                * 1.2.1   2026-04-03 [1] RSPM (R 4.6.0)
+    ##  ellipsis               0.3.3   2026-04-04 [2] RSPM (R 4.6.0)
+    ##  evaluate               1.0.5   2025-08-27 [2] RSPM (R 4.6.0)
+    ##  fastmap                1.2.0   2024-05-15 [2] RSPM (R 4.6.0)
+    ##  fs                     2.1.0   2026-04-18 [2] RSPM (R 4.6.0)
+    ##  generics             * 0.1.4   2025-05-09 [1] RSPM (R 4.6.0)
+    ##  GenomicRanges        * 1.66.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  glue                   1.8.1   2026-04-17 [2] RSPM (R 4.6.0)
+    ##  htmltools              0.5.9   2025-12-04 [2] RSPM (R 4.6.0)
+    ##  htmlwidgets            1.6.4   2023-12-06 [2] RSPM (R 4.6.0)
+    ##  IRanges              * 2.48.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  jquerylib              0.1.4   2021-04-26 [2] RSPM (R 4.6.0)
+    ##  jsonlite               2.0.0   2025-03-27 [2] RSPM (R 4.6.0)
+    ##  knitr                  1.52    2026-09-06 [2] RSPM (R 4.6.0)
+    ##  lattice                0.23-1  2026-08-12 [3] CRAN (R 4.6.2)
+    ##  lifecycle              1.0.5   2026-01-08 [2] RSPM (R 4.6.0)
+    ##  magrittr               2.0.5   2026-04-04 [2] RSPM (R 4.6.0)
+    ##  Matrix                 1.7-6   2026-07-25 [3] CRAN (R 4.6.2)
+    ##  MatrixGenerics       * 1.26.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  matrixStats          * 1.5.0   2025-01-07 [1] RSPM (R 4.6.0)
+    ##  memoise                2.0.1   2021-11-26 [2] RSPM (R 4.6.0)
+    ##  otel                   0.3.0   2026-11-07 [2] RSPM (R 4.6.0)
+    ##  pillar                 1.11.1  2025-09-17 [2] RSPM (R 4.6.0)
+    ##  pkgbuild               1.4.8   2025-05-26 [2] RSPM (R 4.6.0)
+    ##  pkgconfig              2.0.3   2019-09-22 [2] RSPM (R 4.6.0)
+    ##  pkgdown                2.2.1   2026-07-07 [2] RSPM (R 4.6.0)
+    ##  pkgload                1.5.3   2026-06-15 [2] RSPM (R 4.6.0)
+    ##  plyxp                * 1.9.0   2026-12-01 [1] Bioconductor
+    ##  purrr                  1.2.2   2026-04-10 [2] RSPM (R 4.6.0)
+    ##  R6                     2.6.1   2025-02-15 [2] RSPM (R 4.6.0)
+    ##  ragg                   1.5.2   2026-03-23 [2] RSPM (R 4.6.0)
+    ##  rlang                  1.3.0   2026-07-05 [2] RSPM (R 4.6.0)
+    ##  rmarkdown              2.32    2026-09-01 [2] RSPM (R 4.6.0)
+    ##  S4Arrays               1.14.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  S4Vectors            * 0.52.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  S7                     1.0.0   2026-11-19 [1] RSPM (R 4.6.0)
+    ##  sass                   0.5.0   2026-11-20 [2] RSPM (R 4.6.0)
+    ##  Seqinfo              * 1.4.0   2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  sessioninfo            1.2.4   2026-06-04 [2] RSPM (R 4.6.0)
+    ##  SparseArray            1.13.5  2026-11-13 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  SummarizedExperiment * 1.44.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  systemfonts            1.3.4   2026-11-21 [2] RSPM (R 4.6.0)
+    ##  textshaping            1.1.0   2026-11-20 [2] RSPM (R 4.6.0)
+    ##  tibble               * 3.3.1   2026-01-11 [2] RSPM (R 4.6.0)
+    ##  tidyr                  1.3.2   2025-12-19 [1] RSPM (R 4.6.0)
+    ##  tidyselect             1.2.1   2024-03-11 [1] RSPM (R 4.6.0)
+    ##  usethis                3.2.2   2026-09-10 [2] RSPM (R 4.6.0)
+    ##  utf8                   1.2.6   2025-06-08 [2] RSPM (R 4.6.0)
+    ##  vctrs                  0.7.3   2026-04-11 [2] RSPM (R 4.6.0)
+    ##  withr                  3.0.3   2026-06-19 [2] RSPM (R 4.6.0)
+    ##  xfun                   0.62    2026-10-16 [2] RSPM (R 4.6.0)
+    ##  XVector                0.54.0  2026-11-23 [1] Bioconductor 3.24 (R 4.6.2)
+    ##  yaml                   2.3.12  2025-12-10 [2] RSPM (R 4.6.0)
     ## 
     ##  [1] /__w/_temp/Library
     ##  [2] /usr/local/lib/R/site-library

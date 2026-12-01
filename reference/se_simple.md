@@ -17,35 +17,35 @@ se_simple
 
   counts
 
-  :   sampled data points between 1:20
+  : sampled data points between 1:20
 
   logcounts
 
-  :   log transform of `counts`
+  : log transform of `counts`
 
 - `rowData`/`.features`:
 
   gene
 
-  :   fake gene name
+  : fake gene name
 
   length
 
-  :   fake gene length
+  : fake gene length
 
   direction
 
-  :   fake strand
+  : fake strand
 
 - `colData`/`.samples`:
 
   sample
 
-  :   fake sample name
+  : fake sample name
 
   condition
 
-  :   control or drug treatment
+  : control or drug treatment
 
 ## Value
 

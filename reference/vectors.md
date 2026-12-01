@@ -13,6 +13,8 @@ class_vctrs
 class_s4_vctrs
 
 class_DF
+
+class_CompressedList
 ```
 
 ## Value

@@ -1,4 +1,4 @@
 # License
 
-    YEAR: 2024
-    COPYRIGHT HOLDER: plyxp authors
+YEAR: 2024\
+COPYRIGHT HOLDER: plyxp authors\

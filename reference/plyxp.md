@@ -45,7 +45,6 @@ a PlySummarizedExperiment object
   `SummarizedExperiment` Class This function is a wrapper for the
   expression:
 
-
        plyxp::plyxp(.data, function(se, ...) {
          .f <- rlang::as_function(.f)
          obj <- .on(se)

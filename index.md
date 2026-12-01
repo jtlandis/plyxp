@@ -34,13 +34,11 @@ plyxp functions by casting their SE objects with
 
 # Installing plyxp
 
-``` r
-
-# plyxp is available via BiocManager
-BiocManager::install("plyxp")
-# To use the latest updated version please use the github
-remotes::install_github("jtlandis/plyxp")
-```
+\
+`# plyxp is available via BiocManager`\
+`BiocManager``::`[`install`](https://bioconductor.github.io/BiocManager/reference/install.html)`(``"plyxp"``)`\
+`# To use the latest updated version please use the github`\
+`remotes``::`[`install_github`](https://remotes.r-lib.org/reference/install_github.html)`(``"jtlandis/plyxp"``)`
 
 # Documentation
 
@@ -88,7 +86,7 @@ Biorender](reference/figures/Overview-bindings.png)
 Simplified view of data masking structure. Figure made with
 [Biorender](https://biorender.com)
 
-  
+\
 *plyxp* provides variables as-is to data **within their current
 contexts** enabling you to call S4 methods on S4 objects with *dplyr*
 verbs. If you require access to variables *outside the context*, you may
@@ -106,12 +104,12 @@ pronoun provides access. For each pronoun listed, there is an `_asis`
 variant that returns underlying data without reshaping it to fit the
 context. Figure made with [Biorender](https://biorender.com)
 
-  
+\
 
 The `.assays`, `.rows` and `.cols` pronouns outputs depends on the
 evaluating context. Users should expect that the underlying data
 returned from `.rows` or `.cols` pronouns in the ***assays context*** is
-a vector, replicated to match size of the assay context.  
+a vector, replicated to match size of the assay context.\
 Alternatively, using a pronoun in either the
 [`rows()`](https://jtlandis.github.io/plyxp/reference/plyxp-context.md)
 or
@@ -134,10 +132,8 @@ github branch images.
 Thus if you wish to use *plyxp* from Bioconductor 3.21 or 3.20, please
 install from github to ensure you have the latest fixes.
 
-``` r
-
-remotes::install_github("jtlandis/plyxp@RELEASE_3_21")
-```
+\
+`remotes``::`[`install_github`](https://remotes.r-lib.org/reference/install_github.html)`(``"jtlandis/plyxp@RELEASE_3_21"``)`
 
 [^1]: At this moment `rowRanges()` is not supported in `plyxp` but may
     become its own pronoun in the future.

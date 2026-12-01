@@ -27,29 +27,25 @@ site](https://support.bioconductor.org/) using the `plyxp` tag.
 *plyxp* follows Bioconductor’s release model. New work targets the
 `devel` branch, which corresponds to Bioconductor devel.
 
-``` r
-
-# install development dependencies
-install.packages(c("devtools", "BiocManager"))
-BiocManager::install(version = "devel")
-
-# from the root of your clone
-devtools::install_dev_deps()
-devtools::load_all()
-```
+\
+`# install development dependencies`\
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"devtools"``, ``"BiocManager"``)``)`\
+`BiocManager``::`[`install`](https://bioconductor.github.io/BiocManager/reference/install.html)`(``version ``=`` ``"devel"``)`\
+\
+`# from the root of your clone`\
+`devtools``::`[`install_dev_deps`](https://devtools.r-lib.org/reference/install_deps.html)`(``)`\
+`devtools``::`[`load_all`](https://devtools.r-lib.org/reference/load_all.html)`(``)`
 
 ## Running tests and checks
 
 Tests use [testthat](https://testthat.r-lib.org/) and live in
 `tests/testthat/`.
 
-``` r
-
-devtools::test()      # run the test suite
-devtools::document()  # regenerate documentation after editing roxygen comments
-devtools::check()     # full R CMD check
-BiocCheck::BiocCheck(".")  # Bioconductor-specific checks
-```
+\
+`devtools``::`[`test`](https://devtools.r-lib.org/reference/test.html)`(``)``      ``# run the test suite`\
+`devtools``::`[`document`](https://devtools.r-lib.org/reference/document.html)`(``)``  ``# regenerate documentation after editing roxygen comments`\
+`devtools``::`[`check`](https://devtools.r-lib.org/reference/check.html)`(``)``     ``# full R CMD check`\
+`BiocCheck``::`[`BiocCheck`](https://rdrr.io/pkg/BiocCheck/man/BiocCheck.html)`(``"."``)``  ``# Bioconductor-specific checks`
 
 Continuous integration (`.github/workflows/check-bioc.yml`) runs these
 checks on every push and pull request.
