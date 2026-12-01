@@ -38,7 +38,7 @@ se(x)
 
 se(x) <- value
 
-\S4method{assays}{PlySummarizedExperiment,SimpleList}(x, withDimnames = TRUE, ...) <- value
+\S4method{assay}{PlySummarizedExperiment,numeric}(x, i, withDimnames = TRUE, ...)
 
 \S4method{rowData}{PlySummarizedExperiment}(x, use.names = TRUE, ...)
 

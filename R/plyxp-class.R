@@ -408,6 +408,7 @@ setMethod(
   set_assays
 )
 
+#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods set the assays of the PlySummarizedExperiment object
 #' @export
 setMethod(
@@ -431,7 +432,6 @@ setMethod(
   }
 )
 
-#' @usage NULL
 #' @describeIn PlySummarizedExperiment-methods get assay from a PlySummarizedExperiment object
 #' @export
 setMethod("assay", c("PlySummarizedExperiment", "numeric"), get_assay)
