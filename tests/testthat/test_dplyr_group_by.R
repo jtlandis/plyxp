@@ -42,13 +42,13 @@ test_that("groups can be removed", {
   gse3 <- ungroup(gse, rows(direction))
   expect_s3_class(group_data(gse3), "plyxp_groups")
   expect_true("condition" %in% names(mcols(group_data(gse3)$col_groups)))
-  expect_true("gene" %in% names(group_data(gse3)$row_groups))
+  expect_true("gene" %in% names(mcols(group_data(gse3)$row_groups)))
   expect_false("direction" %in% names(mcols(group_data(gse3)$row_groups)))
 
   gse4 <- ungroup(gse, cols(condition))
   expect_s3_class(group_data(gse4), "plyxp_groups")
   expect_true("direction" %in% names(mcols(group_data(gse4)$row_groups)))
-  expect_true("sample" %in% names(group_data(gse4)$col_groups))
+  expect_true("sample" %in% names(mcols(group_data(gse4)$col_groups)))
   expect_false("condition" %in% names(mcols(group_data(gse4)$col_groups)))
 })
 
@@ -88,7 +88,7 @@ test_that("groups change on arrange augment", {
     .by_group = TRUE
   ))
   expect_equal(length(gdata_$row_groups), 2)
-  expect_identical(gdata_$row_groups$.indices, list(1:3, 4:5))
+  expect_identical(gdata_$row_groups@indices, list(1:3, 4:5))
   expect_identical(gdata$col_groups, gdata_$col_groups)
 })
 
@@ -105,7 +105,7 @@ test_that("groups change on slice augment", {
     rows(which(direction == "-")),
     .preserve = TRUE
   ))
-  expect_equal(nrow(gdata_$row_groups), 2)
+  expect_equal(length(gdata_$row_groups), 2)
   expect_identical(gdata_$row_groups@indices, list(1:2, integer()))
   expect_identical(gdata$col_groups, gdata_$col_groups)
 })
@@ -216,7 +216,7 @@ test_that("can selectively ungroup data", {
 
   gd <- ungroup(gse, rows(length)) |> group_data()
   expect_identical(
-    nrow(gd$row_groups),
+    length(gd$row_groups),
     2L
   )
   expect_identical(

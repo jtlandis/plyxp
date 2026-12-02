@@ -109,10 +109,10 @@ flatten_by_slice_expr <- function(ctx_chops, ctx_group) {
       function(chop, true_ind) {
         Map(`[`, true_ind, chop)
       },
-      true_ind = ctx_group$.indices
+      true_ind = ctx_group@indices
     )
     lapply(
-      seq_along(ctx_group$.indices),
+      seq_along(ctx_group@indices),
       function(i, chops) {
         do.call("c", lapply(chops, .subset2, i))
       },

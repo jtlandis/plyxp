@@ -102,14 +102,14 @@ group_by_se_impl <- function(.data, ..., .add = FALSE) {
 
   if (.add && !is_empty(.groups)) {
     if (!is_empty(.groups$row_groups)) {
-      curr <- deselect(.groups$row_groups, "^.indices") |>
+      curr <- mcols(.groups$row_groups) |>
         names()
       curr <- rowData(.data)[curr]
       curr[names(results$rows)] <- results$rows
       results$rows <- curr
     }
     if (!is_empty(.groups$col_groups)) {
-      curr <- deselect(.groups$col_groups, "^.indices") |>
+      curr <- mcols(.groups$col_groups) |>
         names()
       curr <- colData(.data)[curr]
       curr[names(results$cols)] <- results$cols
@@ -369,18 +369,18 @@ group_split.PlySummarizedExperiment <- function(.tbl, ..., .keep = TRUE) {
   switch(
     type,
     rows = lapply(
-      groups$row_groups$.indices,
+      groups$row_groups@indices,
       \(i, .data) new_plyxp(.data[i, ]),
       .data = se(.tbl)
     ),
     cols = lapply(
-      groups$col_groups$.indices,
+      groups$col_groups@indices,
       \(j, .data) new_plyxp(.data[, j]),
       .data = se(.tbl)
     ),
     rowscols = map2(
-      vctrs::vec_rep(groups$row_groups$.indices, nrow(groups$col_groups)),
-      vctrs::vec_rep_each(groups$col_groups$.indices, nrow(groups$row_groups)),
+      vctrs::vec_rep(groups$row_groups@indices, length(groups$col_groups)),
+      vctrs::vec_rep_each(groups$col_groups@indices, length(groups$row_groups)),
       \(i, j, .data) new_plyxp(.data[i, j]),
       .data = se(.tbl)
     ),
