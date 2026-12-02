@@ -57,14 +57,20 @@ eval_ctx <- function(expr, .ctx, .asis = FALSE, env = NULL, manager = NULL) {
   if (curr_ctx == .ctx) {
     return(mask$eval(expr, env = env))
   }
-  bot_env <- biocmanager$extended[[.ctx]]
-  if (is.null(bot_env)) {
-    rlang::abort(sprintf("context `%s` does not exist", .ctx))
+  ctx_view <- biocmanager$views[[.ctx]]
+  if (is.null(ctx_view)) {
+    rlang::abort(sprintf(
+      "context `%s` does not viewable from `%s`",
+      .ctx,
+      curr_ctx
+    ))
   }
-  if (.asis) {
-    bot_env <- parent.env(bot_env)
+  bot_env <- if (.asis) {
+    ctx_view$asis_access
+  } else {
+    ctx_view$reshape_access
   }
-  mask <- mask$new_data_mask(bot_env)
+  mask <- rlang::new_data_mask(bot_env, ctx_view$top_env)
   rlang::eval_tidy(expr, data = mask, env = env)
 }
 
@@ -75,7 +81,7 @@ ctx <- function(expr, .ctx, asis = FALSE) {
     rlang::abort("ctx() must be called within a data mask context")
   }
   eval_ctx(
-    !!rlang::enexpr(expr),
+    !!rlang::enquo(expr),
     .ctx = .ctx,
     .asis = asis,
     env = env,
@@ -89,7 +95,7 @@ ctx <- function(expr, .ctx, asis = FALSE) {
 #'
 #' @export
 col_ctx <- function(x, asis = FALSE) {
-  ctx(!!enexpr(x), .ctx = "cols", asis = asis)
+  ctx(!!enquo(x), .ctx = "cols", asis = asis)
 }
 
 
@@ -99,7 +105,7 @@ col_ctx <- function(x, asis = FALSE) {
 #'
 #' @export
 row_ctx <- function(x, asis = FALSE) {
-  ctx(!!enexpr(x), .ctx = "rows", asis = asis)
+  ctx(!!enquo(x), .ctx = "rows", asis = asis)
 }
 
 #' @rdname plyxp-context
@@ -108,7 +114,7 @@ row_ctx <- function(x, asis = FALSE) {
 #'
 #' @export
 assay_ctx <- function(x, asis = FALSE) {
-  ctx(!!enexpr(x), .ctx = "assays", asis = asis)
+  ctx(!!enquo(x), .ctx = "assays", asis = asis)
 }
 
 

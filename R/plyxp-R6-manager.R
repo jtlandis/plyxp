@@ -173,12 +173,20 @@ plyxp_manager <- R6::R6Class(
       }
       private$.masks
     },
-    #' @field extended other environments extended from a context mask.
+    #' @field extended shows what other contexts the current context is
+    #' extended by.
     extended = function(value) {
       if (!missing(value)) {
         stop("`$extended` is read only")
       }
       private$.extended_env[[private$.ctx_env[["plyxp:::ctx"]]]]
+    },
+    #' @filed views shows what other contexts this current context can view.
+    views = function(value) {
+      if (!missing(value)) {
+        stop("`$views` is read only")
+      }
+      lapply(private$.extended_env, `[[`, private$.ctx_env[["plyxp:::ctx"]])
     }
   ),
   private = list(
