@@ -36,82 +36,39 @@
 \usage{
 se(x)
 
-\S4method{se}{PlySummarizedExperiment}(x)
-
 se(x) <- value
-
-\S4method{se}{PlySummarizedExperiment}(x) <- value
-
-\S4method{se}{SummarizedExperiment}(x)
-
-\S4method{se}{SummarizedExperiment}(x) <- value
-
-\S4method{assays}{PlySummarizedExperiment}(x, withDimnames = TRUE, ...)
-
-\S4method{assays}{PlySummarizedExperiment,list}(x, withDimnames = TRUE, ...) <- value
-
-\S4method{assays}{PlySummarizedExperiment,SimpleList}(x, withDimnames = TRUE, ...) <- value
-
-\S4method{assay}{PlySummarizedExperiment,missing}(x, i, withDimnames = TRUE, ...)
 
 \S4method{assay}{PlySummarizedExperiment,numeric}(x, i, withDimnames = TRUE, ...)
 
-\S4method{assay}{PlySummarizedExperiment,character}(x, i, withDimnames = TRUE, ...)
-
-\S4method{assay}{PlySummarizedExperiment,missing}(x, i, withDimnames = TRUE, ...) <- value
-
-\S4method{assay}{PlySummarizedExperiment,numeric}(x, i, withDimnames = TRUE, ...) <- value
-
-\S4method{assay}{PlySummarizedExperiment,character}(x, i, withDimnames = TRUE, ...) <- value
-
 \S4method{rowData}{PlySummarizedExperiment}(x, use.names = TRUE, ...)
 
-\S4method{rowData}{PlySummarizedExperiment}(x, ...) <- value
-
 \S4method{colData}{PlySummarizedExperiment}(x, ...)
-
-\S4method{colData}{PlySummarizedExperiment,DataFrame}(x, ...) <- value
-
-\S4method{colData}{PlySummarizedExperiment,NULL}(x, ...) <- value
-
-\S4method{metadata}{PlySummarizedExperiment}(x, ...)
-
-\S4method{metadata}{PlySummarizedExperiment}(x, ...) <- value
-
-\S4method{rownames}{PlySummarizedExperiment}(x)
-
-\S4method{colnames}{PlySummarizedExperiment}(x)
-
-\S4method{nrow}{PlySummarizedExperiment}(x)
-
-\S4method{ncol}{PlySummarizedExperiment}(x)
-
-\S4method{dimnames}{PlySummarizedExperiment}(x)
-
-\S4method{dimnames}{PlySummarizedExperiment,list}(x) <- value
-
-\S4method{dimnames}{PlySummarizedExperiment,NULL}(x) <- value
-
-\S4method{names}{PlySummarizedExperiment}(x)
 }
 \arguments{
 \item{x}{PlySummarizedExperiment object}
 
 \item{value}{replacement value}
 
-\item{withDimnames}{logical}
+\item{withDimnames}{logical, passed to the \code{SummarizedExperiment} method.}
 
-\item{...}{additional arguments}
+\item{...}{additional arguments, passed to the \code{SummarizedExperiment} method.}
 
-\item{i}{character or numeric index}
+\item{i}{character or numeric index of an assay.}
 
-\item{use.names}{logical}
+\item{use.names}{logical, passed to the \code{SummarizedExperiment} method}
 }
 \value{
 Replacement functions return a PlySummarizedExperiment object. Other functions will return the same object as the method from SummarizedExperiment.
 }
 \description{
 Methods from SummarizedExperiment package re-implemented for PlySummarizedExperiment.
+
+The following \code{SummarizedExperiment} accessors have methods for
+\code{PlySummarizedExperiment} objects and behave the same as they do for a
+\code{SummarizedExperiment}: \code{assays()}, \verb{assays<-}, \code{assay()}, \verb{assay<-},
+\code{rowData()}, \verb{rowData<-}, \code{colData()}, \verb{colData<-}, \code{metadata()},
+\verb{metadata<-}, \code{rownames()}, \code{colnames()}, \code{nrow()}, \code{ncol()},
+\code{dimnames()}, \verb{dimnames<-} and \code{names()}.
 }
 \section{Functions}{
 \itemize{

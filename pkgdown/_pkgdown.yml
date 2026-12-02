@@ -10,3 +10,98 @@ authors:
     href: https://github.com/jtlandis
   Michael Love:
     href: https://mikelove.github.io
+
+reference:
+  - title: "Core dplyr Verbs"
+    desc: >
+      These functions are supported and have implementations for PlySummarizedExperiment
+    contents:
+      - mutate
+      - filter
+      - arrange
+      - slice
+      - group_by
+      - summarise
+      - pull
+      - select
+      - slice_max
+      - slice_min
+      - slice_head
+      - slice_tail
+      - slice_sample
+  - title: "Grouping Helpers"
+    desc: >
+      Inspect or split grouped PlySummarizedExperiment objects
+    contents:
+      - group_data
+      - group_vars
+      - group_split
+  - title: "Working with plyxp"
+    desc: >
+      Create or work with PlySummarizedExperiment objects
+    contents:
+      - new_plyxp
+      - plyxp
+      - plyxp_on
+      - se
+      - se<-
+      - as.data.frame
+  - title: "Printing"
+    desc: >
+      Control how PlySummarizedExperiment objects and S4 columns are printed
+    contents:
+      - vec_phantom
+  - title: "Data"
+    contents:
+      - se_simple
+  - title: "Contextual Functions"
+    desc: >
+      Syntax used to evaluate an expression in a different context of the mask
+    contents:
+      - rows
+      - cols
+      - assay_ctx
+      - row_ctx
+      - col_ctx
+  - title: "Contextual Pronouns"
+    desc: >
+      Pronouns available within dplyr verbs when using a PlySummarizedExperiment. These are exported for R CMD CHECK.
+    contents:
+      - .assays
+      - .assays_asis
+      - .rows
+      - .rows_asis
+      - .cols
+      - .cols_asis
+  - title: "vctrs Support"
+    desc: >
+      To have a common interface for working with S3 and S4 objects, plyxp masks several key vctrs functions as S7 generics.
+    contents:
+      - vec_size
+      - vec_slice
+      - vec_rep
+      - vec_rep_each
+      - vec_recycle
+      - vec_chop
+      - list_unchop
+      - vec_group_id
+      - vec_group_loc
+      - vec_ptype2
+      - vec_ptype_common
+      - vectors
+
+navbar:
+  type: default
+  left:
+  - text: Reference
+    href: reference/index.html
+  - text: Vignettes
+    menu:
+    - text: Introduction to plyxp
+      href: articles/plyxp.html
+  - text: News
+    href: news/index.html
+  right:
+  - icon: fa-github fa-lg
+    aria-label: GitHub
+    href: https://github.com/jtlandis/plyxp
