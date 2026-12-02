@@ -67,6 +67,7 @@ link_view <- function(bm, .view) {
   view_envs <- masks[[.view$ctx]]$environments
   # envs of current mask
   from_envs <- masks[[.view$from]]$environments
+  view_top_env <- view_envs[[length(view_envs)]]
   ctx_chops <- view_envs@env_data_chop
   # env_view is branch from the viewable ctx_chops
   env_view <- env(ctx_chops)
@@ -143,7 +144,13 @@ link_view <- function(bm, .view) {
       env_view
     ),
     .__from_n_groups__. = !!new_quosure(expr(vec_size(.indices)), env_from),
-    .__rev_map__. = !!new_quosure(expr(vctrs::list_unchop(base::as.list(base::seq_len(.__n_uniq__.)), indices = .__cache_map__.)), env_view)
+    .__rev_map__. = !!new_quosure(
+      expr(vctrs::list_unchop(
+        base::as.list(base::seq_len(.__n_uniq__.)),
+        indices = .__cache_map__.
+      )),
+      env_view
+    )
   )
   if (length(.view$installs)) {
     env_bind_lazy(
@@ -209,7 +216,8 @@ link_view <- function(bm, .view) {
       {
         # stopifnot(length(!!name_sym)!=.__from_n_groups__.)
         map2(
-          .x = (!!name_sym)[.__uniq_indx__.], seq_len(.from[["plyxp:::ctx:::n_groups"]]),
+          .x = (!!name_sym)[.__uniq_indx__.],
+          seq_len(.from[["plyxp:::ctx:::n_groups"]]),
           .f = \(.x, .i) .y
         )
       },
@@ -278,20 +286,23 @@ link_view <- function(bm, .view) {
     }),
     env = out
   )
-  out$bind <- structure(new_function(
-    alist(name = ),
-    expr({
-      query <- .subset2(.lazy_views, 1L)
-      # || rlang::env_binding_are_lazy(.subset2(.views, 1L), nms = name)
-      if (rlang::env_has(query, nms = name)) {
-        # if env has this binding, we can assume "on_new_bind" has already been placed.
-        rebind(name)
-      } else {
-        bind_new(name)
-      }
-    }),
-    env = out
-  ), class = c("view_bind", "function"))
+  out$bind <- structure(
+    new_function(
+      alist(name = ),
+      expr({
+        query <- .subset2(.lazy_views, 1L)
+        # || rlang::env_binding_are_lazy(.subset2(.views, 1L), nms = name)
+        if (rlang::env_has(query, nms = name)) {
+          # if env has this binding, we can assume "on_new_bind" has already been placed.
+          rebind(name)
+        } else {
+          bind_new(name)
+        }
+      }),
+      env = out
+    ),
+    class = c("view_bind", "function")
+  )
 
   class(out) <- "View"
   attr(out, "ctx") <- .view$ctx
