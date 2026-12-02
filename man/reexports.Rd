@@ -19,6 +19,8 @@
 \alias{colData<-}
 \alias{metadata}
 \alias{metadata<-}
+\alias{mcols}
+\alias{mcols<-}
 \title{Objects exported from other packages}
 \value{
 exported functions available from \code{plyxp}
@@ -49,7 +51,7 @@ below to see their documentation.
 \describe{
   \item{BiocGenerics}{\code{\link[BiocGenerics:colnames]{colnames()}}, \code{\link[BiocGenerics:ncol]{ncol()}}, \code{\link[BiocGenerics:nrow]{nrow()}}, \code{\link[BiocGenerics:rownames]{rownames()}}}
 
-  \item{S4Vectors}{\code{\link[S4Vectors:metadata]{metadata()}}, \code{\link[S4Vectors:metadata<-]{metadata<-()}}}
+  \item{S4Vectors}{\code{\link[S4Vectors:mcols]{mcols()}}, \code{\link[S4Vectors:mcols<-]{mcols<-()}}, \code{\link[S4Vectors:metadata]{metadata()}}, \code{\link[S4Vectors:metadata<-]{metadata<-()}}}
 
   \item{SummarizedExperiment}{\code{\link[SummarizedExperiment:assay]{assay()}}, \code{\link[SummarizedExperiment:assay<-]{assay<-()}}, \code{\link[SummarizedExperiment:assays]{assays()}}, \code{\link[SummarizedExperiment:assays<-]{assays<-()}}, \code{\link[SummarizedExperiment:colData]{colData()}}, \code{\link[SummarizedExperiment:colData<-]{colData<-()}}, \code{\link[SummarizedExperiment:rowData]{rowData()}}, \code{\link[SummarizedExperiment:rowData<-]{rowData<-()}}, \code{\link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment()}}}
 }}
