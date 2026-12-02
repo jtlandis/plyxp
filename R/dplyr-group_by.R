@@ -219,8 +219,9 @@ ungroup_se_impl <- function(x, ...) {
     if (is.null(curr_groups$row_groups)) {
       abort("no row groups to ungroup")
     }
-    old_groups <- deselect(curr_groups$row_groups, "^.indices") |>
-      names()
+    # old_groups <- deselect(curr_groups$row_groups, "^.indices") |>
+    #   names()
+    old_groups <- mcols(curr_groups$row_groups) |> names()
     select_expr <- if (length(rexprs) == 1L && quo_is_missing(rexprs[[1]])) {
       call2("c", splice(syms(old_groups)))
     } else {
@@ -243,8 +244,7 @@ ungroup_se_impl <- function(x, ...) {
     if (is.null(curr_groups$col_groups)) {
       abort("no col groups to ungroup")
     }
-    old_groups <- deselect(curr_groups$col_groups, "^.indices") |>
-      names()
+    old_groups <- mcols(curr_groups$col_groups) |> names()
     select_expr <- if (length(cexprs) == 1L && quo_is_missing(cexprs[[1]])) {
       call2("c", splice(syms(old_groups)))
     } else {
