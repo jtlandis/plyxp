@@ -5,7 +5,8 @@ plyxp_eval_ctx <- function(..., .ctx, .data, .results = c("chops", "results")) {
   bm$ctx <- .ctx
   lapply(quos, bm$eval)
   .results <- match.arg(.results, choices = c("chops", "results"))
-  switch(.results,
+  switch(
+    .results,
     chops = {
       # internal to get chops as-is without forcing data
       plyxp:::get_mask_chops(bm)[[.ctx]]
@@ -20,7 +21,8 @@ eval_ctx_ungrouped <- function(..., .ctx, .data) {
     ...,
     .ctx = .ctx,
     .data = .data
-  ) |> lapply(`[[`, 1L)
+  ) |>
+    lapply(`[[`, 1L)
 }
 
 test_that("pronouns are available within assays context", {
@@ -105,11 +107,11 @@ test_that("rows context: non-'asis' pronouns coerce data -> list vec", {
 
   expect_length(res$assays, 5L)
   expect_length(res$cols, 5L)
+  # breaking change since 1.9.0 - no longer dropping
   # specific to row-context viewing assays
-  # Each is NOT a matrix anymore, slicing drops dimensions since we are
-  # viewing element-wise.
+  # Each IS a matrix.
   expect_true(
-    all(vapply(res$assays, Negate(inherits), what = "matrix", FUN.VALUE = TRUE))
+    all(vapply(res$assays, inherits, what = "matrix", FUN.VALUE = TRUE))
   )
   expect_true(
     all(vapply(res$assays, length, 1L) == 4L)
@@ -133,11 +135,12 @@ test_that("cols context: non-'asis' pronouns coerce data -> list vec", {
 
   expect_length(res$assays, 4L)
   expect_length(res$rows, 4L)
+  # Breaking change since - 1.9.0 - No longer dropping
   # specific to col-context viewing assays
-  # Each is NOT a matrix anymore, slicing drops dimensions since we are
+  # Each IS a matrix, slicing drops dimensions since we are
   # viewing element-wise.
   expect_true(
-    all(vapply(res$assays, Negate(inherits), what = "matrix", FUN.VALUE = TRUE))
+    all(vapply(res$assays, inherits, what = "matrix", FUN.VALUE = TRUE))
   )
   expect_true(
     all(vapply(res$assays, length, 1L) == 5L)
@@ -151,14 +154,20 @@ test_that("cols context: non-'asis' pronouns coerce data -> list vec", {
 
 small <- SummarizedExperiment(
   assays = list(
-    x = matrix(1:12, 3, 4, dimnames = list(
-      rownames = c("A", "B", "C"),
-      colnames = c("D", "E", "F", "G")
-    ))
+    x = matrix(
+      1:12,
+      3,
+      4,
+      dimnames = list(
+        rownames = c("A", "B", "C"),
+        colnames = c("D", "E", "F", "G")
+      )
+    )
   ),
   rowData = data.frame(y = c(1L, 2L, 1L)),
   colData = data.frame(z = c(1L, 2L, 2L, 1L))
-) |> new_plyxp()
+) |>
+  new_plyxp()
 
 test_that("assays groups ordered by rows", {
   res <- summarise(
@@ -167,7 +176,8 @@ test_that("assays groups ordered by rows", {
   )
 
   expect_identical(
-    assay(se(res), "check"), matrix(1:4, 2, 2)
+    assay(se(res), "check"),
+    matrix(1:4, 2, 2)
   )
 })
 
@@ -181,10 +191,13 @@ test_that("assay pronouns reconstruct correct order", {
   # we should expect rownames for rows$check to be split by group
   expect_identical(lapply(rowData(res)$check, rownames), list(c("A", "C"), "B"))
   # we should expect rownames for cols$check to be in correct order
-  expect_identical(lapply(colData(res)$check, rownames), list(
-    c("A", "B", "C"),
-    c("A", "B", "C")
-  ))
+  expect_identical(
+    lapply(colData(res)$check, rownames),
+    list(
+      c("A", "B", "C"),
+      c("A", "B", "C")
+    )
+  )
 
   # we should expect colnames for rows$check to be in correct order
   expect_identical(
@@ -222,9 +235,12 @@ test_that("cols pronouns reconstruct correct order", {
     cols(check = list(.samples))
   )@se
 
-  expect_identical(rowData(res)$check, list(
-    c("D", "E", "F", "G"),
-    c("D", "E", "F", "G")
-  ))
+  expect_identical(
+    rowData(res)$check,
+    list(
+      c("D", "E", "F", "G"),
+      c("D", "E", "F", "G")
+    )
+  )
   expect_identical(colData(res)$check, list(c("D", "G"), c("E", "F")))
 })

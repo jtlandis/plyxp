@@ -1,6 +1,10 @@
 ## plyxp 1.9.0
 
-* biocmask prototyping
+- biocmask prototyping
+
+### Breaking Changes
+
+- requesting reshaped "assays" data now returns a list of matrices instead of dropping the single dimension.
 
 ## plyxp 1.7.10
 
