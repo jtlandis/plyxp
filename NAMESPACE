@@ -54,6 +54,7 @@ S3method(vec_restore,vec_phantom)
 export("assay<-")
 export("assays<-")
 export("colData<-")
+export("mcols<-")
 export("metadata<-")
 export("rowData<-")
 export("se<-")
@@ -86,6 +87,7 @@ export(group_data)
 export(group_split)
 export(group_vars)
 export(list_unchop)
+export(mcols)
 export(metadata)
 export(mutate)
 export(ncol)
@@ -159,7 +161,9 @@ importFrom(BiocGenerics,
   rownames
 )
 importFrom(S4Vectors,
+  "mcols<-",
   "metadata<-",
+  mcols,
   metadata,
   parallel_slot_names
 )
