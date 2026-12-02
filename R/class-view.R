@@ -253,8 +253,7 @@ link_view <- function(bm, .view) {
         asis = asis_lazy_bind,
         reshape = reshape_lazy_bind
       ),
-      top_env = env_view,
-      bot_env = reshape_view,
+      top_env = view_top_env,
       .lazy_views = list(
         chop = chops_view,
         asis = asis_view,
