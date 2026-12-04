@@ -164,7 +164,7 @@ plyxp_manager <- R6::R6Class(
       if (!missing(id)) {
         private$.ctx_env[["plyxp:::ctx:::group_id"]] <- id
       }
-      private$.ctx_env[["plyxp:::ctx:::group_id"]]
+      rlang::duplicate(private$.ctx_env[["plyxp:::ctx:::group_id"]])
     },
     #' @field masks get the private list of masks
     masks = function(value) {
@@ -237,7 +237,7 @@ plyxp_manager_eval <- function(quo, env, n_groups, mask, private) {
       n_groups = n_groups,
       priv = private,
       top = top,
-      bot = bottom
+      bottom = bottom
     )
   } else {
     chop_out <- vector("list", n_groups)

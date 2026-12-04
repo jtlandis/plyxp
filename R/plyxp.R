@@ -62,7 +62,6 @@ group_details2 <- function(se) {
 
 #' @export
 new_plyxp_manager.SummarizedExperiment <- function(obj, ...) {
-
   group_detail <- group_details2(obj)
 
   .rows <- unreplicate(group_detail$rows)

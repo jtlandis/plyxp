@@ -64,24 +64,19 @@ SEXP plyxp_eval_manager(SEXP quo, SEXP env, SEXP n_groups_, SEXP priv,
     Rf_error("`.ctx_env` must be an environment.");
   }
 
-  SEXP group_id = R_getVar(sym_group_id, ctx_env, FALSE);
+  SEXP group_id = PROTECT(R_getVar(sym_group_id, ctx_env, FALSE));
   if (TYPEOF(group_id) != INTSXP || XLENGTH(group_id) < 1) {
     Rf_error("plyxp:::ctx:::group_id should be an integer");
   }
 
+  int *pi = INTEGER(group_id);
   for (int i = 0; i < n_groups; ++i) {
     /*
-     * Update the group id in place to avoid allocating per group. If the
-     * current value has been captured elsewhere (e.g. by user code that
-     * stored `cur_group_id()`), give the binding a fresh vector instead so
-     * the captured value is not mutated out from under them.
+     * Update the group id in place to avoid allocating per group. The mask
+     * defines a `cur_group_id()` method in which it calls
+     * ``duplicate(`plyxp:::ctx:::group_id`)``.
      */
-    if (MAYBE_SHARED(group_id)) {
-      group_id = Rf_ScalarInteger(i + 1);
-      Rf_defineVar(sym_group_id, group_id, ctx_env);
-    } else {
-      INTEGER(group_id)[0] = i + 1;
-    }
+    *pi = i + 1;
 
     SEXP data_mask = PROTECT(rlang_new_data_mask(bottom, top));
     SEXP result = PROTECT(rlang_eval_tidy(quo, data_mask, env));
@@ -91,6 +86,6 @@ SEXP plyxp_eval_manager(SEXP quo, SEXP env, SEXP n_groups_, SEXP priv,
     UNPROTECT(2);
   }
 
-  UNPROTECT(1);
+  UNPROTECT(2);
   return out;
 }
