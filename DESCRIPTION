@@ -90,7 +90,7 @@ Collate:
     'vctrs-S4-recycle.R'
     'vctrs-S4-size.R'
     'vctrs-S4-slice.R'
-    'zig-wrap.R'
+    'native.R'
     'zzz-globals.R'
     'zzz.R'
 Config/roxygen2/version: 8.1.1

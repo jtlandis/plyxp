@@ -5,7 +5,6 @@ paper/
 ^CONTRIBUTING\.md$
 ^data-raw$
 presentations
-src
 \.github
 README_files
 README.qmd
